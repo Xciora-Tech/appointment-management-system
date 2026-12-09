@@ -1,14 +1,13 @@
 "use client";
-import { LogoMark } from "@/components/art/Logo";
+import { ImageUpload } from "@/components/common/ImageUpload";
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/components/common/i18n";
 import SettingsIcon from "@mui/icons-material/Settings";
 import StoreIcon from "@mui/icons-material/Storefront";
 import ChatIcon from "@mui/icons-material/Chat";
 import SmsIcon from "@mui/icons-material/Sms";
-import UploadIcon from "@mui/icons-material/CloudUpload";
 import { useState } from "react";
-import { Alert, Avatar, Box, Button, Card, CardContent, Checkbox, FormControlLabel, FormGroup, Stack, Switch, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Card, CardContent, Checkbox, FormControlLabel, FormGroup, Stack, Switch, Tab, Tabs, TextField, Typography } from "@mui/material";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { Loading, PageTitle, useAction } from "@/components/common/ui";
 import { useGet, useSend } from "@/redux/hooks";
@@ -17,13 +16,6 @@ import type { Business, Templates } from "@/lib/salon-template";
 import type { ProvidersView, SettingsData } from "@/types";
 
 /** Shrinks the picked image so it fits comfortably in the database. */
-async function shrink(file: File, max: number, type: "image/png" | "image/jpeg") {
-  const img = await createImageBitmap(file);
-  const scale = Math.min(1, max / Math.max(img.width, img.height));
-  const canvas = Object.assign(document.createElement("canvas"), { width: img.width * scale, height: img.height * scale });
-  canvas.getContext("2d")!.drawImage(img, 0, 0, canvas.width, canvas.height);
-  return canvas.toDataURL(type, 0.85);
-}
 
 function BusinessForm({ initial }: { initial: Business }) {
   const t = useTranslations("admin.settings");
@@ -35,15 +27,6 @@ function BusinessForm({ initial }: { initial: Business }) {
   const [f, setF] = useState(initial);
   const [holidays, setHolidays] = useState(initial.holidays.map((h) => `${h.date} ${h.name}`).join("\n"));
   const set = (patch: Partial<Business>) => setF((current) => ({ ...current, ...patch }));
-  const upload = (key: "logo" | "coverImage", label: string, max: number, type: "image/png" | "image/jpeg") => (
-    <>
-      <Button component="label" variant="outlined" startIcon={<UploadIcon />}>{label}
-        <input hidden type="file" accept="image/png,image/jpeg,image/webp"
-          onChange={(e) => { const file = e.target.files?.[0]; if (file) void act(async () => set({ [key]: await shrink(file, max, type) }), t("imageReady")); }} />
-      </Button>
-      {f[key] && <Button color="error" onClick={() => set({ [key]: "" })}>{c("remove")}</Button>}
-    </>
-  );
   const text = (k: "taglineBn" | "policyTextBn" | "name" | "tagline" | "phone" | "email" | "address" | "bkashNumber" | "nagadNumber" | "adminAlertPhone" | "policyText" | "currencySymbol", label: string) => (
     <TextField label={label} value={f[k]} onChange={(e) => set({ [k]: e.target.value })} />
   );
@@ -60,13 +43,9 @@ function BusinessForm({ initial }: { initial: Business }) {
       void act(() => send("admin/settings", { business: { ...f, holidays: list } }, "PUT"), t("settingsSaved"));
     }}>
       <Typography variant="overline">{t("profile")}</Typography>
-      <Stack direction="row" sx={{ gap: 2, alignItems: "center" }}>
-        {f.logo ? <Avatar src={f.logo} variant="rounded" sx={{ width: 56, height: 56 }} /> : <LogoMark size={56} />}
-        {upload("logo", t("uploadLogo"), 256, "image/png")}
-      </Stack>
+      <ImageUpload kind="logo" shape="square" size={64} value={f.logo} onChange={(logo) => set({ logo })} />
       <Typography variant="body2" color="text.secondary">{t("coverHint")}</Typography>
-      {f.coverImage && <Box component="img" src={f.coverImage} alt="" sx={{ width: "100%", maxHeight: 200, objectFit: "cover", borderRadius: 4 }} />}
-      <Stack direction="row" sx={{ gap: 1 }}>{upload("coverImage", t("uploadCover"), 1200, "image/jpeg")}</Stack>
+      <ImageUpload kind="cover" shape="wide" value={f.coverImage} onChange={(coverImage) => set({ coverImage })} />
       {text("name", t("salonName"))}{text("tagline", `${t("tagline")} (${t("english")})`)}{text("taglineBn", `${t("tagline")} (${t("bangla")})`)}{text("phone", c("phone"))}{text("email", c("email"))}{text("address", t("address"))}
       {text("currencySymbol", t("currency"))}{num("taxPercent", t("tax"))}
       <Typography variant="overline">{t("hours")}</Typography>

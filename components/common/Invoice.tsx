@@ -1,7 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { Box, Button, Card, CardContent, Divider, Stack, Typography } from "@mui/material";
-import PrintIcon from "@mui/icons-material/Print";
+import { PrintButton } from "@/components/common/Print";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import { Brand } from "@/components/art/Logo";
 import { useFormat, useLocalized } from "@/components/common/i18n";
@@ -25,7 +25,7 @@ export function Invoice({ a, business }: { a: AppointmentView; business: Busines
   return (
     <Stack spacing={2} sx={rise(1)}>
       <Stack direction="row" useFlexGap className="no-print" sx={{ gap: 1, flexWrap: "wrap" }}>
-        <Button variant="contained" startIcon={<PrintIcon />} onClick={() => window.print()}>{t("print")}</Button>
+        <PrintButton variant="contained" title={`${a.code}`} />
         <Button variant="outlined" color="success" startIcon={<WhatsAppIcon />} onClick={share}>{t("share")}</Button>
       </Stack>
       <Card sx={{ overflow: "hidden" }}>

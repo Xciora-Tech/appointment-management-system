@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { useFormat } from "@/components/common/i18n";
 import ReportIcon from "@mui/icons-material/Assessment";
 import DownloadIcon from "@mui/icons-material/Download";
-import PrintIcon from "@mui/icons-material/Print";
+import { PrintButton } from "@/components/common/Print";
 import MoneyIcon from "@mui/icons-material/Payments";
 import DoneIcon from "@mui/icons-material/TaskAlt";
 import { useState } from "react";
@@ -51,7 +51,7 @@ export function Reports() {
         <TextField type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} sx={{ width: 170 }} />
         {can("reports.export") && data && <>
           <Button variant="outlined" startIcon={<DownloadIcon />} onClick={() => downloadCsv(data)}>CSV</Button>
-          <Button variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()}>{t("print")}</Button>
+          <PrintButton title={t("title", { date: data.date })} />
         </>}
       </PageTitle>
       {!data ? <Loading error={error} /> : (

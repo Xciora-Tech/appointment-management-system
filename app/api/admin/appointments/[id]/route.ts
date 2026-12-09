@@ -1,13 +1,15 @@
 import { z } from "zod";
-import { handler, oid, parseBody } from "@/lib/server/http";
+import { forbidden, handler, notFound, oid, parseBody } from "@/lib/server/http";
 import { requireAdmin } from "@/lib/server/auth";
 import { cancelAppointment, editAppointment, getAppointment, recordPayment, rescheduleAppointment, setStatus, settleRefund } from "@/lib/server/repos/appointments";
 import { toAppointment } from "@/lib/server/serialize";
 import { STATUSES } from "@/lib/policy";
 
 export const GET = handler(async (req, { id }) => {
-  await requireAdmin(req, "appointments.view");
-  return toAppointment(await getAppointment(oid(id!)), { staff: true });
+  const ctx = await requireAdmin(req, "appointments.view");
+  const a = await getAppointment(oid(id!));
+  if (ctx.stylistId && !a.stylistId.equals(ctx.stylistId)) throw notFound("Booking not found");
+  return toAppointment(a, { staff: true });
 });
 
 const reason = z.string().trim().min(3, "A reason is required").max(300);
@@ -30,6 +32,11 @@ export const POST = handler(async (req, { id }) => {
   const input = await parseBody(req, schema);
   const a = await getAppointment(oid(id!));
   const actor = ctx.admin.email;
+  if (ctx.stylistId) {
+    // Stylists see their own bookings and move them along (start, complete); money and changes stay with the front desk.
+    if (!a.stylistId.equals(ctx.stylistId)) throw notFound("Booking not found");
+    if (input.action !== "status") throw forbidden("Stylist accounts can only update the status");
+  }
 
   const run = () => {
     switch (input.action) {

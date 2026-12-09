@@ -1,4 +1,5 @@
 "use client";
+import { cdn } from "@/lib/cloudinary";
 import { useId } from "react";
 import { Box, Typography } from "@mui/material";
 
@@ -31,7 +32,7 @@ export function Brand({ name, logo, size = 40, subtitle }: { name?: string; logo
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
       {logo ? (
-        <Box component="img" src={logo} alt="" sx={{ width: size, height: size, borderRadius: 2, objectFit: "cover", flexShrink: 0 }} />
+        <Box component="img" src={cdn(logo, { w: size, h: size })} alt="" sx={{ width: size, height: size, borderRadius: 2, objectFit: "cover", flexShrink: 0 }} />
       ) : (
         <LogoMark size={size} />
       )}

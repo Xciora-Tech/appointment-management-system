@@ -1,4 +1,5 @@
 import "server-only";
+import type { ObjectId } from "mongodb";
 import { collections } from "@/lib/server/mongodb";
 import { badRequest } from "@/lib/server/http";
 import { getBusiness } from "@/lib/server/repos/settings";
@@ -7,18 +8,19 @@ import { totals, type Status } from "@/lib/policy";
 import { addDays, isDate, toLocal, toUtc } from "@/lib/time";
 import type { DashboardData, ReportData } from "@/types";
 
-export async function dailyData(requested?: string): Promise<{ dashboard: DashboardData; report: ReportData }> {
+export async function dailyData(requested?: string, stylistId: ObjectId | null = null): Promise<{ dashboard: DashboardData; report: ReportData }> {
   const business = await getBusiness();
   const date = requested ?? toLocal(new Date(), business.timezone).date;
   if (!isDate(date)) throw badRequest("Invalid date");
   const from = toUtc(date, 0, business.timezone);
   const to = toUtc(addDays(date, 1), 0, business.timezone);
   const { appointments, notifications } = await collections();
+  const mine = stylistId ? { stylistId } : {};
 
   const [day, moved, failedMessages] = await Promise.all([
-    appointments.find({ startAt: { $gte: from, $lt: to } }).sort({ startAt: 1 }).toArray(),
+    appointments.find({ startAt: { $gte: from, $lt: to }, ...mine }).sort({ startAt: 1 }).toArray(),
     // Cash closing goes by when money moved, not when the visit is.
-    appointments.find({ "payments.paidAt": { $gte: from, $lt: to } }).toArray(),
+    stylistId ? Promise.resolve([]) : appointments.find({ "payments.paidAt": { $gte: from, $lt: to } }).toArray(),
     notifications.countDocuments({ status: "failed" }),
   ]);
 
@@ -50,7 +52,7 @@ export async function dailyData(requested?: string): Promise<{ dashboard: Dashbo
 
   return {
     dashboard: {
-      date, counts, failedMessages,
+      date, counts, scoped: !!stylistId, failedMessages: stylistId ? 0 : failedMessages,
       collected: cash.reduce((s, c) => s + c.received, 0),
       refunded: cash.reduce((s, c) => s + c.refunded, 0),
       completedValue: billed,

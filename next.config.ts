@@ -13,6 +13,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // A second dev server (tests) can run beside the usual one by pointing at its own build folder.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   poweredByHeader: false,
   async headers() {
     const noindex = { key: "X-Robots-Tag", value: "noindex, nofollow" };

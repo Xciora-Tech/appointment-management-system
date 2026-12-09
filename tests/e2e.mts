@@ -168,6 +168,43 @@ await admin.ok("admin/users", { action: "logout", id: accounts.find((a: { email:
 assert.equal((await desk.req("admin/appointments")).status, 401);
 step("server-side permissions, last Super-Admin kept, force logout immediate");
 
+// ── stylist sign-in: own schedule only, own earnings, no money or edits
+const otherStylist = shop.stylists.find((x: { id: string }) => x.id !== stylist);
+const theirs = await admin.ok("admin/appointments", { phone: "01844444444", name: "Other Client", source: "walkin", serviceIds: [brow.id], stylistId: otherStylist.id, date, startMin: 720, idempotencyKey: "walk-key-03" });
+await admin.ok("admin/users", { action: "create", name: "Farhana Login", email: "stylist@salon.test", password: "stylist-pass-1", roleKey: "stylist", stylistId: stylist });
+assert.equal((await admin.req("admin/users", { action: "create", name: "Twin", email: "twin@salon.test", password: "stylist-pass-2", roleKey: "stylist", stylistId: stylist })).status, 409);
+const sty = new Client();
+const s1 = await sty.ok("auth/admin-login", { email: "stylist@salon.test", password: "stylist-pass-1" });
+sty.token = (await sty.ok("auth/admin-2fa", { challenge: s1.challenge, code: totpAt(s1.enroll.secret, Math.floor(Date.now() / 30_000)) })).accessToken;
+assert.equal((await sty.ok("admin/me")).stylist.id, stylist);
+const mine = await sty.ok(`admin/appointments?from=${date}&to=${date}`);
+assert.ok(mine.length > 0 && mine.every((a: { stylistId: string }) => a.stylistId === stylist));
+assert.equal((await sty.req("admin/appointments?stylistId=" + otherStylist.id)).data.every((a: { stylistId: string }) => a.stylistId === stylist), true);
+assert.equal((await sty.req(`admin/appointments/${theirs.id}`)).status, 404);
+assert.equal((await sty.req(`admin/appointments/${theirs.id}`, { action: "status", status: "checked_in" })).status, 404);
+assert.equal((await sty.req(`admin/appointments/${walkin.id}`, { action: "cancel", by: "salon", reason: "No thanks" })).status, 403);
+assert.equal((await sty.req("admin/appointments", { phone: "01855555555", name: "X Y", source: "walkin", serviceIds: [cut.id], stylistId: stylist, date, startMin: 660, idempotencyKey: "walk-key-04" })).status, 403);
+assert.equal((await sty.ok("admin/dashboard")).scoped, true);
+assert.equal((await sty.req("admin/blocks", { ...block, stylistId: otherStylist.id, startMin: 780, endMin: 810 })).status, 403);
+await sty.ok("admin/blocks", { ...block, startMin: 780, endMin: 810, reason: "Lunch" });
+assert.equal((await sty.req("admin/users")).status, 403);
+const mineAccount = await sty.ok(`admin/account?from=${date}&to=${date}`);
+assert.equal(mineAccount.earnings.visits, 1);
+assert.equal(mineAccount.earnings.services, cut.price);
+assert.equal((await admin.ok("admin/account")).earnings, null);
+assert.equal((await sty.req("admin/account", { currentPassword: "wrong-password", newPassword: "another-pass-123" }, "PUT")).status, 400);
+step("stylist account sees only its own bookings, blocks its own time, has an earnings statement");
+
+// ── images: only our own Cloudinary uploads are accepted; uploads need the keys
+assert.equal((await admin.req("admin/upload", { kind: "avatar" })).status, 503);
+assert.equal((await admin.req("admin/upload", { kind: "passport" })).status, 400);
+assert.equal((await sty.req("admin/upload", { kind: "cover" })).status, 403);
+const biz = (await admin.ok("admin/settings")).business;
+assert.equal((await admin.req("admin/settings", { business: { ...biz, logo: "https://evil.example/x.png" } }, "PUT")).status, 400);
+assert.equal((await admin.req("admin/settings", { business: { ...biz, logo: "data:image/png;base64,AAAA" } }, "PUT")).status, 400);
+await admin.ok("admin/settings", { business: biz }, "PUT");
+step("image uploads are signed per role and unknown image URLs are refused");
+
 // ── refresh rotation
 const refreshed = await admin.req("auth/admin/refresh", {});
 assert.equal(refreshed.status, 200);

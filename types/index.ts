@@ -7,13 +7,13 @@ export interface ServiceView extends PolicyLine {
 }
 export interface CategoryView { id: string; name: string; nameBn?: string; order: number }
 export interface DayHoursView { off: boolean; start: number; end: number; breaks: { start: number; end: number }[] }
-export interface StylistView { id: string; name: string; phone: string; serviceIds: string[]; week: DayHoursView[]; daysOff: string[]; active: boolean }
+export interface StylistView { id: string; name: string; phone: string; serviceIds: string[]; week: DayHoursView[]; daysOff: string[]; active: boolean; avatar?: string }
 
 export interface PublicData {
   business: Business;
   categories: CategoryView[];
   services: ServiceView[];
-  stylists: { id: string; name: string; serviceIds: string[] }[];
+  stylists: { id: string; name: string; avatar?: string; serviceIds: string[] }[];
   googleEnabled: boolean;
 }
 
@@ -31,13 +31,19 @@ export interface AppointmentView {
 }
 
 export interface CustomerView { id: string; phone: string; name: string; email: string; language: "en" | "bn" }
-export interface AdminMe { id: string; name: string; email: string; roleName: string; permissions: Permission[] }
+export interface AdminMe {
+  id: string; name: string; email: string; avatar: string; roleName: string; permissions: Permission[];
+  /** Set when the account belongs to a stylist; everything they see is limited to that stylist. */
+  stylist: { id: string; name: string } | null;
+}
 
 export interface ClientView extends CustomerView { allergies: string; preferences: string; status: string; visits: number; lastVisit: string | null }
 export interface BlockView { id: string; stylistId: string; startAt: string; endAt: string; reason: string }
 export interface DashboardData {
   date: string; counts: Partial<Record<Status, number>>; collected: number; refunded: number; completedValue: number;
   expected: number; failedMessages: number; appointments: AppointmentView[];
+  /** True for a stylist's own view: money collected is not shown. */
+  scoped: boolean;
 }
 export interface ReportData {
   date: string;
@@ -49,7 +55,7 @@ export interface ReportData {
   billed: number;
 }
 export interface RoleView { id: string; key: string; name: string; permissions: Permission[]; system: boolean; users: number }
-export interface AccountView { id: string; name: string; email: string; roleKey: string; status: "active" | "suspended"; totpEnabled: boolean }
+export interface AccountView { id: string; name: string; email: string; roleKey: string; status: "active" | "suspended"; totpEnabled: boolean; avatar: string; stylistId: string }
 export interface LoginView { id: string; audience: string; identifier: string; success: boolean; detail: string; ip: string; userAgent: string; at: string }
 export interface ProvidersView {
   whatsapp: { enabled: boolean; phoneNumberId: string; token: string; otpTemplate: string };

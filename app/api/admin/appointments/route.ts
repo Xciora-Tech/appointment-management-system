@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Filter } from "mongodb";
-import { badRequest, handler, oid, parseBody } from "@/lib/server/http";
+import { badRequest, forbidden, handler, oid, parseBody } from "@/lib/server/http";
 import { requireAdmin } from "@/lib/server/auth";
 import { collections } from "@/lib/server/mongodb";
 import { bookDirect, upsertCustomer } from "@/lib/server/repos/appointments";
@@ -15,7 +15,7 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Calendar and list share this: ?from&to&status&stylistId&q */
 export const GET = handler(async (req) => {
-  await requireAdmin(req, "appointments.view");
+  const ctx = await requireAdmin(req, "appointments.view");
   const p = req.nextUrl.searchParams;
   const { timezone } = await getBusiness();
   const filter: Filter<AppointmentDoc> = {};
@@ -26,6 +26,8 @@ export const GET = handler(async (req) => {
   const status = p.get("status") as Status | null;
   if (status && STATUSES.includes(status)) filter.status = status;
   if (p.get("stylistId")) filter.stylistId = oid(p.get("stylistId")!);
+  // A stylist's account only ever sees its own bookings, whatever the request says.
+  if (ctx.stylistId) filter.stylistId = ctx.stylistId;
   const q = p.get("q")?.trim().slice(0, 50);
   if (q) {
     const re = new RegExp(escape(q.replace(/^0(?=1)/, "")), "i");
@@ -49,7 +51,8 @@ const schema = z.object({
 });
 
 export const POST = handler(async (req) => {
-  const { admin } = await requireAdmin(req, "appointments.create");
+  const { admin, stylistId } = await requireAdmin(req, "appointments.create");
+  if (stylistId) throw forbidden("Stylist accounts can't create bookings");
   const input = await parseBody(req, schema);
   const phone = normalizePhone(input.phone);
   if (!phone) throw badRequest("Enter a valid Bangladeshi mobile number");

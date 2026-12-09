@@ -1,4 +1,5 @@
 "use client";
+import { cdn } from "@/lib/cloudinary";
 import { useId } from "react";
 import { Avatar, Box, type SxProps, type Theme } from "@mui/material";
 import SpaIcon from "@mui/icons-material/Spa";
@@ -119,8 +120,10 @@ export function CategoryBadge({ name, size = 44 }: { name: string; size?: number
 
 const AVATARS = [["#7a1f56", "#d9577f"], ["#c2643c", "#f2b27a"], ["#5a3b8c", "#b07fd0"], ["#1f6f6a", "#68b8a8"], ["#2d4f8b", "#7ba3e0"]];
 
-export function PersonAvatar({ name, size = 40 }: { name: string; size?: number }) {
+/** Profile photo when there is one (served by Cloudinary, sized to fit), otherwise coloured initials. */
+export function PersonAvatar({ name, size = 40, src }: { name: string; size?: number; src?: string }) {
   const [a, b] = AVATARS[[...name].reduce((s, c) => s + c.charCodeAt(0), 0) % AVATARS.length]!;
   const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => [...w][0]).join("").toUpperCase();
+  if (src) return <Avatar src={cdn(src, { w: size, h: size })} alt={name} sx={{ width: size, height: size }} />;
   return <Avatar sx={{ width: size, height: size, fontSize: size * 0.38, fontWeight: 700, background: `linear-gradient(135deg,${a},${b})` }}>{initials || "?"}</Avatar>;
 }

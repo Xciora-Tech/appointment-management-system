@@ -6,6 +6,8 @@ import { cancellationQuote, rescheduleCheck, totals } from "../lib/policy.ts";
 import { freeStarts, visitLength } from "../lib/slots.ts";
 import { toLocal, toUtc } from "../lib/time.ts";
 import { base32Encode, totpAt, verifyTotp } from "../lib/totp.ts";
+import { cdn, isCloudinaryUrl } from "../lib/cloudinary.ts";
+import { sign } from "../lib/cloudinary-sign.ts";
 import { hashPassword, verifyPassword } from "../lib/password.ts";
 
 const line = { price: 100000, deposit: 30000, cancelWindowHours: 24, refundLate: false, rescheduleEnabled: true, rescheduleLimit: 2 };
@@ -73,4 +75,23 @@ test("English and Bangla messages have the same keys and placeholders", () => {
   assert.deepEqual([...en.keys()].sort(), [...bn.keys()].sort());
   const args = (s: string) => [...new Set([...s.matchAll(/\{(\w+)[,}]/g)].map((m) => m[1]))].sort();
   for (const [key, value] of en) assert.deepEqual(args(bn.get(key)!), args(value), key);
+});
+
+test("Cloudinary upload signatures match the documented example", () => {
+  // From Cloudinary's "Generating authentication signatures" guide.
+  assert.equal(
+    sign({ eager: "w_400,h_300,c_pad|w_260,h_200,c_crop", public_id: "sample_image", timestamp: 1315060510 }, "abcd"),
+    "bfd09f95f331f558cbd1320e67aa8d488770583e",
+  );
+});
+
+test("only our own Cloudinary uploads are accepted, and delivery URLs get sized", () => {
+  const url = "https://res.cloudinary.com/demo/image/upload/v1/salon/avatar/a.jpg";
+  assert.ok(isCloudinaryUrl(url, "demo"));
+  assert.ok(!isCloudinaryUrl(url, "other"));
+  assert.ok(!isCloudinaryUrl("https://evil.example/image/upload/a.jpg"));
+  assert.ok(!isCloudinaryUrl("https://res.cloudinary.com.evil.example/demo/image/upload/a.jpg", "demo"));
+  assert.equal(cdn(url, { w: 40, h: 40 }), "https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_80,h_80,c_fill,g_auto/v1/salon/avatar/a.jpg");
+  assert.equal(cdn("data:image/png;base64,AAA", { w: 40 }), "data:image/png;base64,AAA");
+  assert.equal(cdn(undefined), "");
 });

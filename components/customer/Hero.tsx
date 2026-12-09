@@ -1,4 +1,5 @@
 "use client";
+import { cdn } from "@/lib/cloudinary";
 import { useTranslations } from "next-intl";
 import { Box, Button, Chip, Stack, Typography } from "@mui/material";
 import BoltIcon from "@mui/icons-material/Bolt";
@@ -37,7 +38,7 @@ export function Hero({ business, onStart }: { business: Business; onStart: () =>
           </Button>
         </Stack>
         {business.coverImage ? (
-          <Box component="img" src={business.coverImage} alt={business.name} sx={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: "160px 160px 20px 20px", border: "6px solid rgba(255,255,255,.3)" }} />
+          <Box component="img" src={cdn(business.coverImage, { w: 640 })} alt={business.name} sx={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: "160px 160px 20px 20px", border: "6px solid rgba(255,255,255,.3)" }} />
         ) : (
           <HeroArt sx={{ width: "100%", maxWidth: 360, justifySelf: "center" }} />
         )}

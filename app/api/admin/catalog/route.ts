@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { badRequest, conflict, handler, notFound, oid, parseBody } from "@/lib/server/http";
+import { imageUrl } from "@/lib/server/cloudinary";
 import { requireAdmin, type AdminContext } from "@/lib/server/auth";
 import { collections } from "@/lib/server/mongodb";
 import { audit } from "@/lib/server/audit";
@@ -46,6 +47,7 @@ const stylist = z.object({
   week: z.array(z.object({ off: z.boolean(), start: minutes, end: minutes, breaks: z.array(z.object({ start: minutes, end: minutes })).max(5) })).length(7),
   daysOff: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(200),
   active: z.boolean(),
+  avatar: imageUrl.default(""),
 });
 
 const body = z.object({ kind: z.enum(["category", "service", "stylist", "template"]), id: z.string().optional(), data: z.unknown().optional() });

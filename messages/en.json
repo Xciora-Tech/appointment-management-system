@@ -27,7 +27,13 @@
     "reasonRequired": "Reason (required)",
     "genericError": "Something went wrong. Check your connection and try again.",
     "meta": "Salon booking",
-    "metaDescription": "Book your salon visit online in under a minute"
+    "metaDescription": "Book your salon visit online in under a minute",
+    "printPdf": "Print / Save as PDF",
+    "uploadPhoto": "Upload photo",
+    "changePhoto": "Change photo",
+    "uploading": "Uploading…",
+    "photoReady": "Photo uploaded",
+    "printedOn": "Printed {date}"
   },
   "status": {
     "pending": "Pending deposit",
@@ -174,7 +180,9 @@
       "team": "Users & roles",
       "panel": "Salon admin",
       "menu": "Menu",
-      "signInAgain": "Sign in again"
+      "signInAgain": "Sign in again",
+      "account": "My account",
+      "schedule": "My schedule"
     },
     "login": {
       "title": "Welcome back",
@@ -202,7 +210,8 @@
       "completedValue": "Completed visits",
       "expected": "Expected today",
       "breakdown": "Status breakdown",
-      "schedule": "Today's schedule"
+      "schedule": "Today's schedule",
+      "myDay": "Your appointments today"
     },
     "list": {
       "empty": "No appointments.",
@@ -330,7 +339,8 @@
       "addBreak": "Add break",
       "daysOff": "Days off / leave (YYYY-MM-DD, comma separated)",
       "inactive": "Inactive",
-      "summary": "{count, plural, one {# service} other {# services}} · works {days}"
+      "summary": "{count, plural, one {# service} other {# services}} · works {days}",
+      "photo": "Profile photo"
     },
     "reports": {
       "title": "Daily report · {date}",
@@ -425,7 +435,11 @@
       "summary": "{users} user(s) · {permissions} permission(s)",
       "clone": "Clone",
       "copyName": "{name} copy",
-      "confirmRole": "Delete role {name}?"
+      "confirmRole": "Delete role {name}?",
+      "linkedStylist": "Linked stylist (for a stylist's own sign-in)",
+      "noStylist": "None, ordinary staff",
+      "stylistOf": "Stylist: {name}",
+      "photo": "Profile photo"
     },
     "module": {
       "dashboard": "Dashboard",
@@ -451,6 +465,34 @@
       "delete": "Delete",
       "export": "Export",
       "approve": "Approve"
+    },
+    "account": {
+      "title": "My account",
+      "profile": "Profile",
+      "saveProfile": "Save profile",
+      "profileSaved": "Profile saved",
+      "email": "Sign-in email",
+      "role": "Role: {role}",
+      "stylistNote": "Signed in as stylist {name}. You see only your own bookings.",
+      "password": "Change password",
+      "current": "Current password",
+      "new": "New password (10+ characters)",
+      "changePassword": "Change password",
+      "passwordChanged": "Password changed. Please sign in again.",
+      "passwordNote": "You will be signed out on all devices.",
+      "earnings": "My earnings",
+      "statement": "Earnings statement · {from} to {to}",
+      "from": "From",
+      "to": "To",
+      "visits": "Completed visits",
+      "services": "Services value",
+      "tips": "Tips",
+      "byService": "By service",
+      "noVisits": "No completed visits in this period.",
+      "earningsNote": "Only completed visits count. Any commission is agreed with the salon.",
+      "logins": "Recent sign-ins",
+      "ok": "Signed in",
+      "failed": "Failed"
     }
   }
 }

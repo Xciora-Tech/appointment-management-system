@@ -1,6 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/components/common/i18n";
+import { ImageUpload } from "@/components/common/ImageUpload";
 import { PersonAvatar } from "@/components/art/Illustrations";
 import { hoverLift, rise } from "@/components/common/theme";
 import FaceIcon from "@mui/icons-material/Face3";
@@ -27,13 +28,14 @@ function StylistDialog({ stylist, services, onClose }: { stylist: Partial<Stylis
   const [send] = useSend();
   const [f, setF] = useState({
     name: stylist.name ?? "", phone: stylist.phone ?? "", serviceIds: stylist.serviceIds ?? services.map((s) => s.id),
-    week: stylist.week ?? [0, 1, 2, 3, 4, 5, 6].map(defaultDay), active: stylist.active ?? true,
+    week: stylist.week ?? [0, 1, 2, 3, 4, 5, 6].map(defaultDay), active: stylist.active ?? true, avatar: stylist.avatar ?? "",
   });
   const [daysOff, setDaysOff] = useState((stylist.daysOff ?? []).join(", "));
   const day = (i: number, patch: Partial<DayHoursView>) => setF({ ...f, week: f.week.map((d, j) => (j === i ? { ...d, ...patch } : d)) });
   return (
     <FormDialog title={stylist.id ? t("edit") : t("new")} onClose={onClose}
       onSubmit={() => send("admin/catalog", { kind: "stylist", id: stylist.id, data: { ...f, daysOff: daysOff.split(/[,\s]+/).filter(Boolean) } })}>
+      <ImageUpload kind="stylist" name={f.name} value={f.avatar} onChange={(avatar) => setF((cur) => ({ ...cur, avatar }))} />
       <TextField label={c("name")} required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <TextField label={c("phone")} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
       <FormControlLabel label={t("taking")} control={<Switch checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} />} />
@@ -86,7 +88,7 @@ export function Stylists() {
         {data.stylists.map((s, i) => (
           <Card key={s.id} sx={{ textAlign: "center", ...rise(i), ...hoverLift }}>
             <CardContent sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "center" }}>
-              <PersonAvatar name={s.name} size={72} />
+              <PersonAvatar name={s.name} src={s.avatar} size={72} />
               <Box sx={{ flex: 1 }}>
                 <Typography variant="h6" component="div">{s.name} {!s.active && <Chip size="small" label={t("inactive")} />}</Typography>
                 <Typography variant="body2" color="text.secondary">

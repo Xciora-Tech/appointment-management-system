@@ -1,4 +1,5 @@
 "use client";
+import { PrintButton, PrintHeader } from "@/components/common/Print";
 import { useTranslations } from "next-intl";
 import { PersonAvatar } from "@/components/art/Illustrations";
 import { useFormat, useLocalized } from "@/components/common/i18n";
@@ -48,10 +49,11 @@ export function Calendar() {
   const nav = useTranslations("admin.nav");
   const fmt = useFormat();
   const local = useLocalized();
-  const { can } = useAdmin();
+  const { can, me } = useAdmin();
+  const mine = me.stylist?.id ?? "";
   const [view, setView] = useState<"day" | "week">("day");
   const [date, setDate] = useState(() => toLocal(new Date()).date);
-  const [stylist, setStylist] = useState("");
+  const [stylist, setStylist] = useState(mine);
   const [dialog, setDialog] = useState<"book" | "block" | null>(null);
   const [send] = useSend();
   const act = useAction();
@@ -63,7 +65,7 @@ export function Calendar() {
   const blocks = useGet<BlockView[]>(`admin/blocks?from=${from}&to=${to}`);
   if (!shop.data || !appts.data) return <Loading error={shop.error || appts.error} />;
 
-  const stylists = shop.data.stylists.filter((s) => !stylist || s.id === stylist);
+  const stylists = shop.data.stylists.filter((s) => (mine ? s.id === mine : !stylist || s.id === stylist));
   const days = view === "day" ? [date] : Array.from({ length: 7 }, (_, i) => addDays(from, i));
 
   const cell = (s: Stylist, day: string) => {
@@ -85,7 +87,7 @@ export function Calendar() {
           <Paper key={b.id} variant="outlined" sx={{ p: 1, borderRadius: 3, background: "repeating-linear-gradient(45deg,#f4ecef,#f4ecef 8px,#fbf6f8 8px,#fbf6f8 16px)" }}>
             <Typography variant="body2" sx={{ fontWeight: 700 }}>{fmt.time(b.startAt)} – {fmt.time(b.endAt)}</Typography>
             <Typography variant="body2">{t("blocked", { reason: b.reason })}</Typography>
-            {can("appointments.edit") && <Button size="small" onClick={() => act(() => send(`admin/blocks?id=${b.id}`, undefined, "DELETE"), t("unblocked"))}>{c("remove")}</Button>}
+            {(can("appointments.edit") || mine) && <Button size="small" className="no-print" onClick={() => act(() => send(`admin/blocks?id=${b.id}`, undefined, "DELETE"), t("unblocked"))}>{c("remove")}</Button>}
           </Paper>
         ),
       })),
@@ -95,13 +97,13 @@ export function Calendar() {
 
   return (
     <>
-      <PageTitle title={nav("calendar")} icon={<CalendarIcon />}>
-        {can("appointments.create") && <>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialog("book")}>{t("newBooking")}</Button>
-          <Button variant="outlined" startIcon={<BlockIcon />} onClick={() => setDialog("block")}>{t("block")}</Button>
-        </>}
+      <PrintHeader subtitle={view === "day" ? fmt.day(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : `${fmt.day(from)} → ${fmt.day(to)}`} />
+      <PageTitle title={mine ? nav("schedule") : nav("calendar")} icon={<CalendarIcon />}>
+        <PrintButton title={`${nav("calendar")} ${from}`} />
+        {can("appointments.create") && !mine && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialog("book")}>{t("newBooking")}</Button>}
+        {(can("appointments.create") || mine) && <Button variant="outlined" startIcon={<BlockIcon />} onClick={() => setDialog("block")}>{t("block")}</Button>}
       </PageTitle>
-      <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 2, alignItems: "center" }}>
+      <Box className="no-print" sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 2, alignItems: "center" }}>
         <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => v && setView(v)}>
           <ToggleButton value="day">{t("day")}</ToggleButton>
           <ToggleButton value="week">{t("week")}</ToggleButton>
@@ -109,17 +111,19 @@ export function Calendar() {
         <Button onClick={() => setDate(addDays(date, view === "day" ? -1 : -7))} startIcon={<PrevIcon />}>{t("prev")}</Button>
         <TextField type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} sx={{ width: 170 }} />
         <Button onClick={() => setDate(addDays(date, view === "day" ? 1 : 7))} endIcon={<NextIcon />}>{t("next")}</Button>
-        <TextField select label={c("stylist")} value={stylist} onChange={(e) => setStylist(e.target.value)} sx={{ width: 170 }}>
-          <MenuItem value="">{t("allStylists")}</MenuItem>
-          {shop.data.stylists.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
-        </TextField>
+        {!mine && (
+          <TextField select label={c("stylist")} value={stylist} onChange={(e) => setStylist(e.target.value)} sx={{ width: 170 }}>
+            <MenuItem value="">{t("allStylists")}</MenuItem>
+            {shop.data.stylists.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
+          </TextField>
+        )}
       </Box>
       <Box sx={{ overflowX: "auto" }}>
         <Box sx={{ display: "grid", gap: 1, gridAutoFlow: "column", gridAutoColumns: view === "day" ? "minmax(220px, 1fr)" : "minmax(180px, 1fr)" }}>
           {view === "day"
             ? stylists.map((s) => (
                 <Box key={s.id} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                  <Stack direction="row" sx={{ gap: 1, alignItems: "center", p: 1, borderRadius: 3, bgcolor: "#fff", border: 1, borderColor: "divider" }}><PersonAvatar name={s.name} size={32} /><Typography sx={{ fontWeight: 700 }}>{s.name}</Typography></Stack>
+                  <Stack direction="row" sx={{ gap: 1, alignItems: "center", p: 1, borderRadius: 3, bgcolor: "#fff", border: 1, borderColor: "divider" }}><PersonAvatar name={s.name} src={s.avatar} size={32} /><Typography sx={{ fontWeight: 700 }}>{s.name}</Typography></Stack>
                   {cell(s, date)}
                 </Box>
               ))

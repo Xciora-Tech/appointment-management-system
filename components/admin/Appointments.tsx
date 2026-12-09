@@ -1,4 +1,5 @@
 "use client";
+import { PrintButton, PrintHeader } from "@/components/common/Print";
 import { useTranslations } from "next-intl";
 import EventIcon from "@mui/icons-material/EventNote";
 import AddIcon from "@mui/icons-material/AddCircle";
@@ -26,10 +27,12 @@ export function Appointments() {
   const date = { type: "date", slotProps: { inputLabel: { shrink: true } } };
   return (
     <>
+      <PrintHeader subtitle={[deferred.from, deferred.to].filter(Boolean).join(" → ")} />
       <PageTitle title={nav("appointments")} icon={<EventIcon />}>
+        <PrintButton title={nav("appointments")} />
         {can("appointments.create") && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)}>{t("new")}</Button>}
       </PageTitle>
-      <Grid container spacing={1} sx={{ mb: 2 }}>
+      <Grid container spacing={1} sx={{ mb: 2 }} className="no-print">
         <Grid size={{ xs: 12, sm: 4 }}><TextField label={t("search")} {...field("q")} /></Grid>
         <Grid size={{ xs: 12, sm: 4 }}>
           <TextField select label={t("status")} {...field("status")}>

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { handler, parseBody } from "@/lib/server/http";
+import { imageUrl } from "@/lib/server/cloudinary";
 import { requireAdmin } from "@/lib/server/auth";
 import { getBusiness, getTemplates, saveSetting } from "@/lib/server/repos/settings";
 import { DEFAULT_TEMPLATES, type Templates } from "@/lib/salon-template";
@@ -17,8 +18,8 @@ const business = z.object({
   phone: z.string().max(30),
   email: z.string().max(120),
   address: z.string().max(200),
-  logo: z.string().max(300_000).regex(/^(data:image\/(png|jpeg|webp);base64,.*)?$/, "Logo must be a PNG, JPG or WebP"),
-  coverImage: z.string().max(900_000).regex(/^(data:image\/(png|jpeg|webp);base64,.*)?$/, "Cover must be a PNG, JPG or WebP"),
+  logo: imageUrl,
+  coverImage: imageUrl,
   taglineBn: z.string().max(140),
   policyTextBn: z.string().max(600),
   timezone: z.literal("Asia/Dhaka"),

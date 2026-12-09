@@ -12,6 +12,11 @@ const schema = z.object({
   APP_SECRET: z.string().min(32, "APP_SECRET must be at least 32 characters"),
   CRON_SECRET: optional,
   TURNSTILE_SECRET_KEY: optional,
+  CLOUDINARY_CLOUD_NAME: optional,
+  CLOUDINARY_API_KEY: optional,
+  CLOUDINARY_API_SECRET: optional,
+  /** Top-level Cloudinary folder for everything this app uploads. */
+  CLOUDINARY_UPLOAD_FOLDER: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.string().trim().regex(/^[\w-]+(\/[\w-]+)*$/, "Use letters, numbers, - and _ (and / for sub-folders)").default("salon")),
   FIREBASE_PROJECT_ID: optional,
   FIREBASE_CLIENT_EMAIL: optional,
   FIREBASE_PRIVATE_KEY: optional,

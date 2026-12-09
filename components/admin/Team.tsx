@@ -1,6 +1,7 @@
 "use client";
 import { useTranslations } from "next-intl";
 import { useFormat } from "@/components/common/i18n";
+import { ImageUpload } from "@/components/common/ImageUpload";
 import { PersonAvatar } from "@/components/art/Illustrations";
 import { rise } from "@/components/common/theme";
 import TeamIcon from "@mui/icons-material/AdminPanelSettings";
@@ -10,20 +11,25 @@ import { useAdmin } from "@/components/admin/AdminShell";
 import { FormDialog, Loading, PageTitle, useAction } from "@/components/common/ui";
 import { useGet, useSend } from "@/redux/hooks";
 import { ACTIONS, MODULES, type Module, type Permission } from "@/lib/permissions";
-import type { AccountView, LoginView, RoleView } from "@/types";
+import type { AccountView, LoginView, PublicData, RoleView } from "@/types";
 
-function UserDialog({ user, roles, onClose }: { user: Partial<AccountView>; roles: RoleView[]; onClose: () => void }) {
+function UserDialog({ user, roles, stylists, onClose }: { user: Partial<AccountView>; roles: RoleView[]; stylists: { id: string; name: string }[]; onClose: () => void }) {
   const t = useTranslations("admin.team");
   const c = useTranslations("common");
   const [send] = useSend();
-  const [f, setF] = useState({ name: user.name ?? "", email: user.email ?? "", roleKey: user.roleKey ?? roles.at(-1)?.key ?? "", password: "" });
+  const [f, setF] = useState({ name: user.name ?? "", email: user.email ?? "", roleKey: user.roleKey ?? roles.at(-1)?.key ?? "", password: "", avatar: user.avatar ?? "", stylistId: user.stylistId ?? "" });
   return (
     <FormDialog title={user.id ? t("editAccount") : t("newAccount")} onClose={onClose}
-      onSubmit={() => send("admin/users", user.id ? { action: "update", id: user.id, name: f.name, roleKey: f.roleKey, password: f.password } : { action: "create", ...f })}>
+      onSubmit={() => send("admin/users", user.id ? { action: "update", id: user.id, name: f.name, roleKey: f.roleKey, password: f.password, avatar: f.avatar, stylistId: f.stylistId } : { action: "create", ...f })}>
+      <ImageUpload kind="avatar" name={f.name} value={f.avatar} onChange={(avatar) => setF((cur) => ({ ...cur, avatar }))} />
       <TextField label={c("name")} required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
       <TextField label={c("email")} type="email" required disabled={!!user.id} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
       <TextField select label={t("role")} value={f.roleKey} onChange={(e) => setF({ ...f, roleKey: e.target.value })}>
         {roles.map((r) => <MenuItem key={r.key} value={r.key}>{r.name}</MenuItem>)}
+      </TextField>
+      <TextField select label={t("linkedStylist")} value={f.stylistId} onChange={(e) => setF({ ...f, stylistId: e.target.value })}>
+        <MenuItem value="">{t("noStylist")}</MenuItem>
+        {stylists.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
       </TextField>
       <TextField label={user.id ? t("newPassword") : t("password")} type="password" autoComplete="new-password" required={!user.id} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
     </FormDialog>
@@ -78,6 +84,7 @@ export function Team() {
   const [tab, setTab] = useState("users");
   const users = useGet<{ accounts: AccountView[]; logins: LoginView[] }>("admin/users");
   const roles = useGet<RoleView[]>("admin/roles");
+  const shop = useGet<PublicData>("public");
   const [send] = useSend();
   const act = useAction();
   const [user, setUser] = useState<Partial<AccountView> | null>(null);
@@ -103,10 +110,11 @@ export function Team() {
           {users.data.accounts.map((u) => (
             <Card key={u.id} sx={rise()}>
               <CardContent sx={{ display: "flex", gap: 1.5, alignItems: "flex-start" }}>
-                <PersonAvatar name={u.name} size={46} />
+                <PersonAvatar name={u.name} src={u.avatar} size={46} />
                 <Box sx={{ minWidth: 0 }}>
                 <Typography component="div" sx={{ fontWeight: 700 }}>{u.name} <Chip size="small" label={roleName(u.roleKey)} /> {u.status === "suspended" && <Chip size="small" color="error" label={t("suspended")} />}</Typography>
                 <Typography variant="body2" color="text.secondary">{u.email} · {u.totpEnabled ? t("twofaOn") : t("twofaOff")}{u.id === me.id && ` · ${t("you")}`}</Typography>
+                {u.stylistId && <Chip size="small" variant="outlined" color="primary" sx={{ mt: 0.5 }} label={t("stylistOf", { name: shop.data?.stylists.find((x) => x.id === u.stylistId)?.name ?? "" })} />}
                 <Stack direction="row" useFlexGap sx={{ flexWrap: "wrap" }}>
                   {can("users.edit") && <>
                     <Button size="small" onClick={() => setUser(u)}>{c("edit")}</Button>
@@ -149,7 +157,7 @@ export function Team() {
           ))}
         </Stack>
       )}
-      {user && <UserDialog user={user} roles={roles.data} onClose={() => setUser(null)} />}
+      {user && <UserDialog user={user} roles={roles.data} stylists={shop.data?.stylists ?? []} onClose={() => setUser(null)} />}
       {role && <RoleDialog role={role} onClose={() => setRole(null)} />}
     </>
   );

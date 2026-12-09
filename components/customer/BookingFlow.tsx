@@ -148,7 +148,7 @@ export function BookingFlow({ data }: { data: PublicData }) {
   );
 
   return (
-    <Stack spacing={2.5}>
+    <Stack spacing={2.5} sx={step === "services" ? undefined : { maxWidth: 760, mx: "auto", width: "100%" }}>
       {step === "services" ? (
         <>
           <Hero business={business} onStart={() => menu.current?.scrollIntoView({ behavior: "smooth" })} />
@@ -179,7 +179,7 @@ export function BookingFlow({ data }: { data: PublicData }) {
             return (
               <Box key={x.id}>
                 <Typography variant="h6" component="h3" sx={{ mb: 1 }}>{local(x.name, x.nameBn)}</Typography>
-                <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 1.5 }}>
+                <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr 1fr 1fr" }, gap: 1.5 }}>
                   {list.map((s, i) => {
                     const on = picked.includes(s.id);
                     return (
@@ -213,7 +213,7 @@ export function BookingFlow({ data }: { data: PublicData }) {
               <Stack direction="row" useFlexGap sx={{ gap: 2.5, flexWrap: "wrap", justifyContent: "center" }}>
                 {data.stylists.map((s, i) => (
                   <Stack key={s.id} sx={{ alignItems: "center", gap: 0.5, ...rise(i) }}>
-                    <PersonAvatar name={s.name} size={68} />
+                    <PersonAvatar name={s.name} src={s.avatar} size={68} />
                     <Typography variant="body2" sx={{ fontWeight: 700 }}>{s.name}</Typography>
                   </Stack>
                 ))}
@@ -242,7 +242,7 @@ export function BookingFlow({ data }: { data: PublicData }) {
             <Typography variant="h6">{t("chooseStylist")}</Typography>
             <Stack direction="row" sx={{ gap: 1, overflowX: "auto", pb: 0.5 }}>
               {stylistCard("any", c("anyAvailable"), <Box sx={{ width: 52, height: 52, borderRadius: "50%", display: "grid", placeItems: "center", bgcolor: "rgba(139,34,82,.1)", color: "primary.main" }}><PeopleIcon /></Box>)}
-              {stylists.map((s) => stylistCard(s.id, s.name, <PersonAvatar name={s.name} size={52} />))}
+              {stylists.map((s) => stylistCard(s.id, s.name, <PersonAvatar name={s.name} src={s.avatar} size={52} />))}
             </Stack>
             <Typography variant="h6">{t("chooseDay")}</Typography>
             <DayStrip value={day} onChange={setDate} days={business.windowDays} closed={closed} />
@@ -258,7 +258,7 @@ export function BookingFlow({ data }: { data: PublicData }) {
             <CardContent>
               <Typography variant="h6" sx={{ mb: 1 }}>{t("summary")}</Typography>
               <Stack direction="row" sx={{ gap: 1.5, alignItems: "center", mb: 1.5, p: 1.5, borderRadius: 3, bgcolor: "rgba(139,34,82,.06)" }}>
-                <PersonAvatar name={hold.stylistName} />
+                <PersonAvatar name={hold.stylistName} src={data?.stylists.find((x) => x.name === hold.stylistName)?.avatar} />
                 <Box>
                   <Typography sx={{ fontWeight: 700 }}>{f.dateTime(hold.startAt)}</Typography>
                   <Typography variant="body2" color="text.secondary">{c("stylist")}: {hold.stylistName}</Typography>

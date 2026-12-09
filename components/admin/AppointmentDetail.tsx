@@ -141,7 +141,7 @@ export function AppointmentDetail({ id }: { id: string }) {
   const c = useTranslations("common");
   const status = useTranslations("status");
   const f = useFormat();
-  const { can } = useAdmin();
+  const { can, me } = useAdmin();
   const { data: a, error } = useGet<AppointmentView>(`admin/appointments/${id}`);
   const shop = useGet<PublicData>("public");
   const settings = useGet<SettingsData>(can("settings.view") ? "admin/settings" : null);
@@ -169,9 +169,9 @@ export function AppointmentDetail({ id }: { id: string }) {
         ))}
         {can("payments.create") && !closed && a.totals.balance > 0 && <Button variant="outlined" onClick={() => setDialog("payment")}>{t("recordPayment")}</Button>}
         {can("payments.edit") && !closed && <Button variant="outlined" onClick={() => setDialog("adjust")}>{t("adjust")}</Button>}
-        {edit && !closed && <Button variant="outlined" onClick={() => setDialog("edit")}>{c("edit")}</Button>}
-        {edit && open && <Button variant="outlined" onClick={() => setDialog("reschedule")}>{t("reschedule")}</Button>}
-        {edit && !closed && a.status !== "completed" && <Button color="error" onClick={() => setDialog("cancel")}>{t("cancel")}</Button>}
+        {edit && !me.stylist && !closed && <Button variant="outlined" onClick={() => setDialog("edit")}>{c("edit")}</Button>}
+        {edit && !me.stylist && open && <Button variant="outlined" onClick={() => setDialog("reschedule")}>{t("reschedule")}</Button>}
+        {edit && !me.stylist && !closed && a.status !== "completed" && <Button color="error" onClick={() => setDialog("cancel")}>{t("cancel")}</Button>}
       </Stack>
       {can("payments.approve") && a.payments.filter((p) => p.kind === "refund" && p.status === "due").map((p) => (
         <Alert key={p.id} severity="warning" className="no-print" action={<Button color="inherit" onClick={() => setRefund(p.id)}>{t("markPaid")}</Button>}>

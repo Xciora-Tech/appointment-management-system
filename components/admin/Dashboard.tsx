@@ -7,6 +7,7 @@ import DoneIcon from "@mui/icons-material/TaskAlt";
 import TrendIcon from "@mui/icons-material/TrendingUp";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { AppointmentList } from "@/components/admin/AppointmentTable";
+import { PrintButton, PrintHeader } from "@/components/common/Print";
 import { HeroArt } from "@/components/art/Illustrations";
 import { useFormat } from "@/components/common/i18n";
 import { BRAND_GRADIENT, hoverLift, rise } from "@/components/common/theme";
@@ -41,7 +42,8 @@ export function Dashboard() {
   const total = data.appointments.length;
   return (
     <Stack spacing={2.5}>
-      <Box sx={{ borderRadius: 6, background: BRAND_GRADIENT, color: "#fff", p: { xs: 2.5, sm: 3 }, display: "flex", alignItems: "center", overflow: "hidden", ...rise() }}>
+      <PrintHeader subtitle={f.day(data.date, { day: "numeric", month: "long", year: "numeric" })} />
+      <Box className="no-print" sx={{ borderRadius: 6, background: BRAND_GRADIENT, color: "#fff", p: { xs: 2.5, sm: 3 }, display: "flex", alignItems: "center", overflow: "hidden", ...rise() }}>
         <Box sx={{ flex: 1 }}>
           <Typography variant="h4" component="h1" sx={{ fontSize: { xs: "1.5rem", sm: "2rem" } }}>{t(hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening", { name: me.name })}</Typography>
           <Typography sx={{ opacity: 0.9 }}>{t("today")}</Typography>
@@ -52,7 +54,7 @@ export function Dashboard() {
       {data.failedMessages > 0 && <Alert severity="warning">{t("failed", { count: data.failedMessages })}</Alert>}
       <Grid container spacing={1.5}>
         <Stat index={1} label={t("appointments")} value={f.number(total)} icon={<EventIcon />} />
-        <Stat index={2} label={t("collected")} value={f.money(data.collected - data.refunded)} icon={<MoneyIcon />} color="#2e8b57" />
+        {!data.scoped && <Stat index={2} label={t("collected")} value={f.money(data.collected - data.refunded)} icon={<MoneyIcon />} color="#2e8b57" />}
         <Stat index={3} label={t("completedValue")} value={f.money(data.completedValue)} icon={<DoneIcon />} color="#b87a22" />
         <Stat index={4} label={t("expected")} value={f.money(data.expected)} icon={<TrendIcon />} color="#2f7fc1" />
       </Grid>
@@ -74,7 +76,10 @@ export function Dashboard() {
           </CardContent>
         </Card>
       )}
-      <Typography variant="h6">{t("schedule")}</Typography>
+      <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+        <Typography variant="h6">{t(data.scoped ? "myDay" : "schedule")}</Typography>
+        <Box className="no-print"><PrintButton title={`${t("schedule")} ${data.date}`} /></Box>
+      </Stack>
       <AppointmentList items={data.appointments} />
     </Stack>
   );

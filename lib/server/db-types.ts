@@ -29,6 +29,10 @@ export interface AdminDoc {
   totpLastStep: number;
   status: "active" | "suspended";
   createdAt: Date;
+  /** Cloudinary URL of the profile photo. */
+  avatar?: string;
+  /** Set for stylists who sign in: they then only see their own work. */
+  stylistId?: ObjectId | null;
 }
 
 export interface RoleDoc {
@@ -90,6 +94,7 @@ export interface StylistDoc {
   week: DayHours[]; // index 0 = Sunday
   daysOff: string[];
   active: boolean;
+  avatar?: string;
 }
 
 export interface LineDoc extends PolicyLine {

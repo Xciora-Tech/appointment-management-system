@@ -18,12 +18,14 @@ import StylistIcon from "@mui/icons-material/Face3";
 import ReportIcon from "@mui/icons-material/Assessment";
 import SettingsIcon from "@mui/icons-material/Settings";
 import TeamIcon from "@mui/icons-material/AdminPanelSettings";
+import AccountIcon from "@mui/icons-material/ManageAccounts";
+import { gutter } from "@/components/common/theme";
 import { Loading } from "@/components/common/ui";
 import { useGet, useSession } from "@/redux/hooks";
 import type { Permission } from "@/lib/permissions";
 import type { AdminMe } from "@/types";
 
-const NAV: { href: string; label: "dashboard" | "calendar" | "appointments" | "clients" | "services" | "stylists" | "reports" | "settings" | "team"; icon: React.ReactNode; permission: Permission }[] = [
+const NAV: { href: string; label: "dashboard" | "calendar" | "account" | "appointments" | "clients" | "services" | "stylists" | "reports" | "settings" | "team"; icon: React.ReactNode; permission?: Permission }[] = [
   { href: "/admin", label: "dashboard", icon: <DashboardIcon />, permission: "dashboard.view" },
   { href: "/admin/calendar", label: "calendar", icon: <CalendarIcon />, permission: "appointments.view" },
   { href: "/admin/appointments", label: "appointments", icon: <ListIcon />, permission: "appointments.view" },
@@ -33,6 +35,7 @@ const NAV: { href: string; label: "dashboard" | "calendar" | "appointments" | "c
   { href: "/admin/reports", label: "reports", icon: <ReportIcon />, permission: "reports.view" },
   { href: "/admin/settings", label: "settings", icon: <SettingsIcon />, permission: "settings.view" },
   { href: "/admin/team", label: "team", icon: <TeamIcon />, permission: "users.view" },
+  { href: "/admin/account", label: "account", icon: <AccountIcon /> },
 ];
 
 const AdminContext = createContext<{ me: AdminMe; can: (p: Permission) => boolean } | null>(null);
@@ -60,12 +63,12 @@ function Panel({ children }: { children: React.ReactNode }) {
 
   const menu = (
     <List sx={{ width: "100%", minWidth: WIDTH - 1, px: 1.25 }}>
-      {NAV.filter((n) => can(n.permission)).map((n) => (
+      {NAV.filter((n) => !n.permission || can(n.permission)).map((n) => (
         <ListItemButton key={n.href} component={Link} href={n.href} onClick={() => setOpen(false)}
           selected={n.href === "/admin" ? path === n.href : path.startsWith(n.href)}
           sx={{ borderRadius: 3, mb: 0.5, transition: "all .18s", "&:hover": { bgcolor: "rgba(255,255,255,.08)", transform: "translateX(3px)" }, "&.Mui-selected, &.Mui-selected:hover": { bgcolor: "#fff", color: "primary.dark", "& .MuiListItemIcon-root": { color: "primary.main" } } }}>
           <ListItemIcon sx={{ minWidth: 38, color: "rgba(255,255,255,.8)" }}>{n.icon}</ListItemIcon>
-          <ListItemText primary={t(n.label)} slotProps={{ primary: { sx: { fontWeight: 600 } } }} />
+          <ListItemText primary={n.label === "calendar" && me.stylist ? t("schedule") : t(n.label)} slotProps={{ primary: { sx: { fontWeight: 600 } } }} />
         </ListItemButton>
       ))}
     </List>
@@ -74,14 +77,14 @@ function Panel({ children }: { children: React.ReactNode }) {
   return (
     <AdminContext.Provider value={{ me, can }}>
       <AppBar position="fixed" color="inherit" elevation={0} className="no-print" sx={{ zIndex: (th) => th.zIndex.drawer + 1, bgcolor: "rgba(255,255,255,.85)", backdropFilter: "blur(14px)", borderBottom: 1, borderColor: "divider" }}>
-        <Toolbar variant="dense" sx={{ gap: 1, minHeight: 60 }}>
+        <Toolbar variant="dense" disableGutters sx={{ ...gutter, gap: 1, minHeight: 60 }}>
           <IconButton color="inherit" edge="start" aria-label={t("menu")} onClick={() => setOpen(true)} sx={{ display: { md: "none" } }}>
             <MenuIcon />
           </IconButton>
           <Box sx={{ flex: 1, minWidth: 0 }}><Brand name={t("panel")} size={34} /></Box>
           <LanguageSwitcher color="primary" />
-          <Box sx={{ display: { xs: "none", sm: "flex" }, alignItems: "center", gap: 1 }}>
-            <PersonAvatar name={me.name} size={32} />
+          <Box component={Link} href="/admin/account" sx={{ display: { xs: "none", sm: "flex" }, alignItems: "center", gap: 1, textDecoration: "none", color: "inherit" }}>
+            <PersonAvatar name={me.name} src={me.avatar} size={32} />
             <Box><Typography variant="body2" sx={{ fontWeight: 700, lineHeight: 1.2 }}>{me.name}</Typography><Typography variant="caption" color="text.secondary">{me.roleName}</Typography></Box>
           </Box>
           <IconButton aria-label={c("signOut")} onClick={signOut}><LogoutIcon /></IconButton>
@@ -95,7 +98,7 @@ function Panel({ children }: { children: React.ReactNode }) {
         <Toolbar variant="dense" sx={{ minHeight: 60 }} />
         {menu}
       </Drawer>
-      <Box component="main" sx={{ ml: { md: `${WIDTH}px` }, p: { xs: 1.5, sm: 3 }, "@media print": { ml: 0 } }}>
+      <Box component="main" sx={{ ml: { md: `${WIDTH}px` }, ...gutter, width: "auto", py: { xs: 1.5, sm: 3 }, "@media print": { ml: 0 } }}>
         <Toolbar variant="dense" className="no-print" sx={{ minHeight: 60 }} />
         {children}
       </Box>

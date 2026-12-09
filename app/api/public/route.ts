@@ -16,7 +16,7 @@ export const GET = handler(async () => {
     business: { ...business, adminAlertPhone: "" },
     categories: cats.map((c) => ({ id: c._id.toHexString(), name: c.name, nameBn: c.nameBn, order: c.order })),
     services: svcs.map(({ _id, categoryId, ...s }) => ({ ...s, id: _id.toHexString(), categoryId: categoryId.toHexString() })),
-    stylists: team.map((s) => ({ id: s._id.toHexString(), name: s.name, serviceIds: s.serviceIds.map(String) })),
+    stylists: team.map((s) => ({ id: s._id.toHexString(), name: s.name, avatar: s.avatar ?? "", serviceIds: s.serviceIds.map(String) })),
     googleEnabled: !!(getEnv().FIREBASE_PROJECT_ID && process.env.NEXT_PUBLIC_FIREBASE_API_KEY),
   };
   return data;

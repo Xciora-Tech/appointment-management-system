@@ -2,6 +2,14 @@ import { reasonBn } from "@/lib/reason-bn";
 
 /** Bangla versions of the API messages people can actually see. Unlisted ones stay in English. */
 const BN: Record<string, string> = {
+  "Image uploads aren't set up yet. Add the Cloudinary keys to the server settings.": "ছবি আপলোড এখনও চালু হয়নি। সার্ভারে Cloudinary-র কী যোগ করুন।",
+  "Upload the image through the upload button": "আপলোড বাটন দিয়ে ছবি আপলোড করুন",
+  "Your current password is wrong": "আপনার বর্তমান পাসওয়ার্ড ভুল",
+  "That stylist already has a sign-in": "এই স্টাইলিস্টের সাইন-ইন আগেই আছে",
+  "Unknown stylist": "স্টাইলিস্টকে পাওয়া যায়নি",
+  "You can only block your own time": "আপনি শুধু নিজের সময় ব্লক করতে পারেন",
+  "Stylist accounts can only update the status": "স্টাইলিস্ট অ্যাকাউন্ট শুধু স্ট্যাটাস বদলাতে পারে",
+  "Stylist accounts can't create bookings": "স্টাইলিস্ট অ্যাকাউন্ট থেকে বুকিং তৈরি করা যায় না",
   "Sign in required": "অনুগ্রহ করে সাইন ইন করুন",
   "Your session expired. Please try again.": "সেশনের মেয়াদ শেষ। আবার চেষ্টা করুন।",
   "You've been signed out": "আপনাকে সাইন আউট করা হয়েছে",

@@ -48,6 +48,18 @@ export const theme = createTheme({
   },
 });
 
+/**
+ * Page side spacing, same idea as the booking-management-system "site-container": the page uses the
+ * whole width, with a gutter that grows with the screen (16px on phones up to 50px) and respects
+ * device safe areas. Spread into sx: sx={{ ...gutter }}.
+ */
+export const GUTTER = "clamp(16px, 4vw, 50px)";
+export const gutter = {
+  width: "100%",
+  pl: `max(${GUTTER}, env(safe-area-inset-left))`,
+  pr: `max(${GUTTER}, env(safe-area-inset-right))`,
+};
+
 /** Staggered entrance: sx={rise(index)} */
 export const rise = (i = 0) => ({ animation: "rise .5s cubic-bezier(.2,.7,.3,1) both", animationDelay: `${Math.min(i, 12) * 55}ms` });
 
@@ -70,8 +82,13 @@ export const globalStyles = {
   ".draw": { strokeDasharray: 80, animation: "draw .7s .35s ease-out both" },
   ".pulse": { animation: "pulse 2.2s ease-in-out infinite", transformBox: "fill-box" as const, transformOrigin: "center" },
   "@media (prefers-reduced-motion: reduce)": { "*, *::before, *::after": { animation: "none !important", transition: "none !important", scrollBehavior: "auto !important" } },
+  ".print-only": { display: "none" },
   "@media print": {
+    "@page": { margin: "12mm" },
+    ".print-only": { display: "block !important" },
     ".no-print": { display: "none !important" },
+    ".MuiCard-root, .MuiPaper-root": { boxShadow: "none !important", breakInside: "avoid" },
+    ".MuiCard-root": { border: "1px solid #ddd" },
     body: { background: "#fff !important" },
     "*": { animation: "none !important" },
   },

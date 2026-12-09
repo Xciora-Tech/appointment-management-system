@@ -40,6 +40,35 @@ English and Bangla, switched from the header. The choice is kept in the `NEXT_LO
 - Colours, type and animations are in `components/common/theme.ts`. Animations switch off for users who
   ask their device for reduced motion.
 
+## Images (Cloudinary)
+
+Every logo, cover photo and profile photo is uploaded to Cloudinary and shown from there, resized and
+compressed by Cloudinary for each place it appears. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`
+and `CLOUDINARY_API_SECRET` in `.env`; `CLOUDINARY_UPLOAD_FOLDER` is the folder they go into
+(default `salon`, then `/logo`, `/cover`, `/stylist` or `/avatar`). The browser uploads straight to Cloudinary with a one-time
+signature from `POST /api/admin/upload`, so the secret never leaves the server and files don't pass
+through it. Only the URL is stored, and the server accepts only URLs from your own Cloudinary account.
+Without the keys, uploading shows a clear "not set up yet" message and the app otherwise works.
+Replaced photos are not deleted from Cloudinary; clear them there if you need to.
+
+## Stylist sign-ins and accounts
+
+1. *Users & roles → New account*: pick the **Stylist** role and *Linked stylist*, add a photo if wanted.
+2. They sign in at `/admin` like other staff (password + authenticator app).
+3. They see **My schedule** (their own day and week, and can block their own time), their own
+   appointments (and can move them along: start, complete), and **My account**: photo, name,
+   password, recent sign-ins and an **earnings statement** for any date range (completed visits,
+   services value, tips). This is enforced on the server, not just hidden: other stylists' bookings
+   and all money screens return 404/403 to a stylist account.
+
+Anyone can open *My account* to change their own photo, name and password.
+
+## Printing and PDF
+
+*Print / Save as PDF* is on the dashboard, appointments, calendar, daily report, invoice and the earnings
+statement. It opens the browser's print dialog, where "Save as PDF" is a destination; that keeps Bangla
+text correct. Menus and buttons are hidden on paper and a salon letterhead is added.
+
 ## How the key rules work
 
 - **No double booking:** every occupied 5-minute unit of a stylist is a document whose `_id` is unique.
@@ -69,7 +98,7 @@ English and Bangla, switched from the header. The choice is kept in the `NEXT_LO
 
 ```bash
 pnpm test                                    # pricing, refund, slot, TOTP rules, translation parity
-MONGODB_DB=salonbook_e2e pnpm dev -p 3100    # then, in another terminal:
+MONGODB_DB=salonbook_e2e NEXT_DIST_DIR=.next-e2e pnpm dev -p 3100   # then, in another terminal:
 MONGODB_DB=salonbook_e2e pnpm test:e2e       # full flows; drops that database first
 ```
 

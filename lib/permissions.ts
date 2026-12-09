@@ -48,6 +48,12 @@ export const DEFAULT_ROLES: { key: string; name: string; permissions: Permission
     ],
   },
   {
+    // For stylists who sign in: they only ever see their own bookings (enforced on the server).
+    key: "stylist",
+    name: "Stylist",
+    permissions: [...grant("dashboard", "view"), ...grant("appointments", "view", "edit")],
+  },
+  {
     key: "reception",
     name: "Receptionist",
     permissions: [
