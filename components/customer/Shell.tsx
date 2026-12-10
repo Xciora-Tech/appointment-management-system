@@ -49,7 +49,7 @@ export function CustomerShell({ children, wide }: { children: (data: PublicData)
   const t = useTranslations("shell");
   const { data, error } = useGet<PublicData>("public");
   return (
-    <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "radial-gradient(900px 400px at 100% 0%, rgba(232,148,111,.14), transparent 60%), radial-gradient(700px 400px at 0% 30%, rgba(139,34,82,.08), transparent 60%)" }}>
+    <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column", background: "#fefbf6" }}>
       <AppBar position="sticky" color="inherit" elevation={0} className="no-print" sx={{ bgcolor: "rgba(255,255,255,.82)", backdropFilter: "blur(14px)", borderBottom: 1, borderColor: "divider" }}>
         <Box sx={gutter}>
           <Toolbar disableGutters sx={{ gap: 0.5 }}>
