@@ -22,7 +22,7 @@ export function Hero({ business, onStart }: { business: Business; onStart: () =>
   const t = useTranslations("home");
   const local = useLocalized();
   return (
-    <Box sx={{ position: "relative", overflow: "hidden", borderRadius: 6, background: BRAND_GRADIENT, color: "#fff", p: { xs: 3, sm: 4.5 }, ...rise() }}>
+    <Box sx={{ position: "relative", overflow: "hidden", borderRadius: 6, background: BRAND_GRADIENT, color: "#fff", p: { xs: 4, sm: 6 }, ...rise() }}>
       {blob("-80px", "-60px", "#ff9a8b", "0s")}
       {blob("60%", "55%", "#ffd98a", "-4s")}
       <Box sx={{ position: "relative", display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1.15fr 1fr" }, gap: 2, alignItems: "center" }}>

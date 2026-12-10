@@ -64,7 +64,7 @@ export function CustomerShell({ children, wide }: { children: (data: PublicData)
           </Toolbar>
         </Box>
       </AppBar>
-      <Box component="main" sx={{ ...gutter, py: 2, flex: 1 }}>
+      <Box component="main" sx={{ ...gutter, py: 5, flex: 1 }}>
         {/* Forms and bookings stay a readable width; the booking page itself uses the full width. */}
         <Box sx={{ maxWidth: wide ? "none" : 720, mx: "auto" }}>
           {data ? children(data) : <Loading error={error} />}

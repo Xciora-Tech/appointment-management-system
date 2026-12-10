@@ -148,7 +148,7 @@ export function BookingFlow({ data }: { data: PublicData }) {
   );
 
   return (
-    <Stack spacing={2.5} sx={step === "services" ? undefined : { maxWidth: 760, mx: "auto", width: "100%" }}>
+    <Stack spacing={4} sx={step === "services" ? undefined : { maxWidth: 760, mx: "auto", width: "100%" }}>
       {step === "services" ? (
         <>
           <Hero business={business} onStart={() => menu.current?.scrollIntoView({ behavior: "smooth" })} />
@@ -165,7 +165,7 @@ export function BookingFlow({ data }: { data: PublicData }) {
       {error && <Alert severity="error">{error}</Alert>}
 
       {step === "services" && (
-        <Stack spacing={2} ref={menu} sx={{ scrollMarginTop: 80 }}>
+        <Stack spacing={3} ref={menu} sx={{ scrollMarginTop: 80 }}>
           <Typography variant="h5" component="h2" sx={{ textAlign: "center" }}>{home("services")}</Typography>
           {!data.services.length && <Alert severity="info">{t("soon")}</Alert>}
           <Stack direction="row" sx={{ gap: 1, overflowX: "auto", justifyContent: { sm: "center" }, pb: 0.5 }}>
