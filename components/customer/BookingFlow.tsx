@@ -20,6 +20,7 @@ import { hoverLift, rise } from "@/components/common/theme";
 import { Row } from "@/components/common/ui";
 import { Hero, HowItWorks } from "@/components/customer/Hero";
 import { SignIn } from "@/components/customer/SignIn";
+import { Stylists } from "@/components/customer/Stylists";
 import { useGet, useSend, useSession } from "@/redux/hooks";
 import { addDays, toLocal, weekday } from "@/lib/time";
 import type { AppointmentView, CustomerView, PublicData, ServiceView } from "@/types";
@@ -207,19 +208,7 @@ export function BookingFlow({ data }: { data: PublicData }) {
               </Box>
             );
           })}
-          {data.stylists.length > 0 && (
-            <Box sx={{ pt: 2 }}>
-              <Typography variant="h5" component="h2" sx={{ textAlign: "center", mb: 1.5 }}>{home("team")}</Typography>
-              <Stack direction="row" useFlexGap sx={{ gap: 2.5, flexWrap: "wrap", justifyContent: "center" }}>
-                {data.stylists.map((s, i) => (
-                  <Stack key={s.id} sx={{ alignItems: "center", gap: 0.5, ...rise(i) }}>
-                    <PersonAvatar name={s.name} src={s.avatar} size={68} />
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>{s.name}</Typography>
-                  </Stack>
-                ))}
-              </Stack>
-            </Box>
-          )}
+          <Stylists stylists={data.stylists} />
           {picked.length > 0 && (
             <Paper elevation={10} sx={{ position: "fixed", bottom: 12, left: 12, right: 12, p: 1.5, zIndex: 10, maxWidth: 560, mx: "auto", borderRadius: 999, pl: 3, ...rise() }}>
               <Stack direction="row" sx={{ alignItems: "center", gap: 2 }}>

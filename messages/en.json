@@ -73,7 +73,9 @@
     "how3": "We remind you before your visit.",
     "services": "Our services",
     "all": "All",
-    "team": "Meet our stylists"
+    "team": "Meet our stylists",
+    "teamPrev": "Previous stylist",
+    "teamNext": "Next stylist"
   },
   "book": {
     "stepServices": "Services",
