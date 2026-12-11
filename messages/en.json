@@ -103,7 +103,11 @@
     "call": "Call: {phone}",
     "trx": "bKash/Nagad TrxID (if already sent)",
     "agree": "I agree to the cancellation policy",
-    "confirm": "Confirm booking"
+    "confirm": "Confirm booking",
+    "bookNow": "Book Now",
+    "added": "Added",
+    "noServices": "No services are available right now.",
+    "noServicesIn": "No services in this category yet."
   },
   "auth": {
     "title": "Verify your phone to continue",
