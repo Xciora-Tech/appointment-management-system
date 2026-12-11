@@ -2,9 +2,6 @@
 import { cdn } from "@/lib/cloudinary";
 import { useTranslations } from "next-intl";
 import { Box, Button, Chip, Stack, Typography } from "@mui/material";
-import BoltIcon from "@mui/icons-material/Bolt";
-import LockClockIcon from "@mui/icons-material/LockClock";
-import PaymentsIcon from "@mui/icons-material/Payments";
 import ArrowIcon from "@mui/icons-material/ArrowDownward";
 import ListIcon from "@mui/icons-material/Spa";
 import TimeIcon from "@mui/icons-material/Schedule";
@@ -22,18 +19,18 @@ export function Hero({ business, onStart }: { business: Business; onStart: () =>
   const t = useTranslations("home");
   const local = useLocalized();
   return (
-    <Box sx={{ position: "relative", overflow: "hidden", borderRadius: 3, background: BRAND_GRADIENT, color: "#fff", p: { xs: 4, sm: 6 }, ...rise() }}>
+    <>
       {blob("-80px", "-60px", "#ff9a8b", "0s")}
       {blob("60%", "55%", "#ffd98a", "-4s")}
-      <Box sx={{ position: "relative", display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1.15fr 1fr" }, gap: 2, alignItems: "center" }}>
+      <Box sx={{ position: "relative", display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1.15fr 1fr" }, gap: 2, alignItems: "center", p: { xs: 4, sm: 6 }, backgroundColor: "#E6CBD3", borderRadius: 2, boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)", backdropFilter: "blur(10.5px)", WebkitBackdropFilter: "blur(10.5px)", border: "1px solid rgba(230, 203, 211, 0.6)" }}>
         <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
           <Chip label={t("badge")} size="small" icon={<Box className="pulse" component="span" sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: "#7dffb0" }} />}
-            sx={{ bgcolor: "rgba(255,255,255,.16)", color: "#fff", "& .MuiChip-icon": { ml: 1 } }} />
-          <Typography variant="h3" component="h1" sx={{ fontSize: { xs: "2.1rem", sm: "2.9rem" }, lineHeight: 1.15 }}>
-            {t("title")} <Box component="span" sx={{ color: "#ffd98a", display: "block", fontStyle: "italic" }}>{t("titleAccent")}</Box>
+            sx={{ bgcolor: "rgba(255,255,255,.35)", color: "primary.dark", backdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,.45)", boxShadow: "0 4px 12px rgba(0,0,0,.08)", fontWeight: 700, "& .MuiChip-icon": { ml: 1 } }} />
+          <Typography variant="h3" component="h1" sx={{ color: "primary.dark", fontSize: { xs: "2.1rem", sm: "2.9rem" }, lineHeight: 1.15 }}>
+            {t("title")} <Box component="span" sx={{ color: "#AE2168", display: "block", fontStyle: "italic" }}>{t("titleAccent")}</Box>
           </Typography>
           <Typography sx={{ opacity: 0.9 }}>{local(business.tagline, business.taglineBn) || t("tagline")}</Typography>
-          <Button size="large" onClick={onStart} endIcon={<ArrowIcon />} sx={{ bgcolor: "#fff", color: "primary.dark", px: 3.5, "&:hover": { bgcolor: "#fff4ec", transform: "translateY(-2px)", boxShadow: "0 10px 24px rgba(0,0,0,.25)" } }}>
+          <Button size="large" onClick={onStart} endIcon={<ArrowIcon />} sx={{ bgcolor: "primary.dark", color: "#fff", fontWeight: 700, px: 3.5, "&:hover": { bgcolor: "#5b1140", transform: "translateY(-2px)", boxShadow: "0 10px 24px rgba(0,0,0,.25)" } }}>
             {t("cta")}
           </Button>
         </Stack>
@@ -43,12 +40,7 @@ export function Hero({ business, onStart }: { business: Business; onStart: () =>
           <HeroArt sx={{ width: "100%", maxWidth: 360, justifySelf: "center" }} />
         )}
       </Box>
-      <Stack direction="row" useFlexGap sx={{ position: "relative", flexWrap: "wrap", gap: 1, mt: 2 }}>
-        {([["featureLive", BoltIcon], ["featureHold", LockClockIcon], ["featurePay", PaymentsIcon]] as const).map(([key, Icon], i) => (
-          <Chip key={key} icon={<Icon />} label={t(key)} sx={{ bgcolor: "rgba(255,255,255,.14)", color: "#fff", "& .MuiChip-icon": { color: "#ffd98a" }, ...rise(i + 3) }} />
-        ))}
-      </Stack>
-    </Box>
+    </>
   );
 }
 
@@ -56,7 +48,7 @@ export function HowItWorks() {
   const t = useTranslations("home");
   const steps = [[ListIcon, "how1"], [TimeIcon, "how2"], [HappyIcon, "how3"]] as const;
   return (
-    <Box>
+    <Box sx={{ py: 4, backgroundColor: "#fdf5f0", borderRadius: 3 }}>
       <Typography variant="h5" component="h2" sx={{ mb: 1.5, textAlign: "center" }}>{t("how")}</Typography>
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 1.5 }}>
         {steps.map(([Icon, key], i) => (
