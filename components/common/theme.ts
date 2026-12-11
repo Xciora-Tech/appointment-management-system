@@ -1,9 +1,98 @@
 import { alpha, createTheme } from "@mui/material";
 
 export const BRAND_GRADIENT = "linear-gradient(135deg,#4a0d34 0%,#8b2252 45%,#c4506a 78%,#e8946f 100%)";
-const BODY = '"Plus Jakarta Sans Variable", "Hind Siliguri", system-ui, sans-serif';
-const DISPLAY = '"Playfair Display Variable", "Hind Siliguri", Georgia, serif';
+
+/** Single source of truth for the two families the site loads (see app/layout.tsx). */
+export const FONT_BODY = '"Plus Jakarta Sans Variable", "Hind Siliguri", system-ui, sans-serif';
+export const FONT_HEADING = '"Playfair Display Variable", "Hind Siliguri", Georgia, serif';
 const plum = "#8b2252";
+
+/**
+ * Customer-facing type roles. Spread into sx so every section shares one scale:
+ * <Typography sx={{ ...typeStyles.sectionTitle }}>.
+ * Sizes are fluid (clamp) between a 320px phone and a large desktop.
+ */
+export const typeStyles = {
+  /** Hero display line. */
+  display: {
+    fontFamily: FONT_HEADING,
+    fontWeight: 700,
+    fontSize: "clamp(2.1rem, 1.5rem + 2.6vw, 2.9rem)",
+    lineHeight: 1.15,
+    letterSpacing: "-.01em",
+  },
+  /** H2 for every section title: same family, weight, size, color and gap below. */
+  sectionTitle: {
+    fontFamily: FONT_HEADING,
+    fontWeight: 700,
+    fontSize: "clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem)",
+    lineHeight: 1.2,
+    letterSpacing: 0,
+    color: "#410131",
+    textAlign: "center",
+    mb: { xs: 3, sm: 4 },
+  },
+  /** Uppercase kicker above a section title. */
+  eyebrow: {
+    fontFamily: FONT_BODY,
+    fontSize: "0.75rem",
+    fontWeight: 700,
+    lineHeight: 1.4,
+    letterSpacing: ".18em",
+    textTransform: "uppercase" as const,
+    color: "#AE2168",
+  },
+  /** H3: category labels such as "Hair", "Skin", "Nails & Body". */
+  subheading: {
+    fontFamily: FONT_BODY,
+    fontWeight: 600,
+    fontSize: "clamp(1.125rem, 1rem + 0.5vw, 1.375rem)",
+    lineHeight: 1.3,
+    letterSpacing: 0,
+    color: "#2a1622",
+  },
+  /** Card titles: service names, stylist names, step titles. */
+  cardTitle: {
+    fontFamily: FONT_BODY,
+    fontWeight: 600,
+    fontSize: "1rem",
+    lineHeight: 1.35,
+    letterSpacing: 0,
+    color: "#2a1622",
+  },
+  /** Body copy, never below 16px. */
+  body: {
+    fontFamily: FONT_BODY,
+    fontWeight: 400,
+    fontSize: "1rem",
+    lineHeight: 1.5,
+    letterSpacing: 0,
+  },
+  /** Secondary and meta text. */
+  small: {
+    fontFamily: FONT_BODY,
+    fontWeight: 400,
+    fontSize: "0.875rem",
+    lineHeight: 1.5,
+    letterSpacing: 0,
+  },
+  /** Prices, both on cards and in the selection bar. */
+  price: {
+    fontFamily: FONT_BODY,
+    fontWeight: 800,
+    fontSize: "1.25rem",
+    lineHeight: 1.2,
+    letterSpacing: 0,
+    color: "#2a1622",
+  },
+  /** Button/control label. */
+  button: {
+    fontFamily: FONT_BODY,
+    fontWeight: 700,
+    letterSpacing: 0,
+    textTransform: "none" as const,
+  },
+} as const;
 
 export const theme = createTheme({
   palette: {
@@ -16,13 +105,13 @@ export const theme = createTheme({
   },
   shape: { borderRadius: 12 },
   typography: {
-    fontFamily: BODY,
-    h1: { fontFamily: DISPLAY, fontWeight: 700 },
-    h2: { fontFamily: DISPLAY, fontWeight: 700 },
-    h3: { fontFamily: DISPLAY, fontWeight: 700 },
-    h4: { fontFamily: DISPLAY, fontWeight: 700 },
-    h5: { fontFamily: DISPLAY, fontWeight: 700 },
-    h6: { fontFamily: DISPLAY, fontWeight: 700 },
+    fontFamily: FONT_BODY,
+    h1: { fontFamily: FONT_HEADING, fontWeight: 700 },
+    h2: { fontFamily: FONT_HEADING, fontWeight: 700 },
+    h3: { fontFamily: FONT_HEADING, fontWeight: 700 },
+    h4: { fontFamily: FONT_HEADING, fontWeight: 700 },
+    h5: { fontFamily: FONT_HEADING, fontWeight: 700 },
+    h6: { fontFamily: FONT_HEADING, fontWeight: 700 },
     button: { textTransform: "none", fontWeight: 700 },
   },
   components: {

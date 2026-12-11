@@ -5,6 +5,7 @@ import { Box, IconButton, Skeleton, Typography } from "@mui/material";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { cdn } from "@/lib/cloudinary";
+import { typeStyles } from "@/components/common/theme";
 import type { PublicData } from "@/types";
 
 type Stylist = PublicData["stylists"][number];
@@ -176,9 +177,9 @@ export function Stylists({ stylists }: { stylists?: Stylist[] }) {
       <Box sx={{ maxWidth: 1200, mx: "auto" }}>
         <Typography
           id="stylists-heading"
-          variant="h5"
+          variant="h2"
           component="h2"
-          sx={{ textAlign: "center", color: "#410131", fontWeight: 700, fontSize: { xs: 20, sm: 22, lg: 24 }, mb: { xs: 2.5, sm: 3.5 }, px: 2 }}
+          sx={{ ...typeStyles.sectionTitle, px: 2 }}
         >
           {t("team")}
         </Typography>
@@ -252,7 +253,7 @@ export function Stylists({ stylists }: { stylists?: Stylist[] }) {
                     <StylistPhoto name={s.name} src={s.avatar} />
                     <Typography
                       title={s.name}
-                      sx={{ mt: 1, fontWeight: 600, fontSize: 15, lineHeight: 1.35, color: "#410131", textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                      sx={{ ...typeStyles.cardTitle, mt: 1, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
                     >
                       {s.name}
                     </Typography>

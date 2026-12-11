@@ -14,7 +14,7 @@ import WalletIcon from "@mui/icons-material/AccountBalanceWallet";
 import { PersonAvatar } from "@/components/art/Illustrations";
 import { useFormat, useLocalized } from "@/components/common/i18n";
 import { DayStrip, SlotGrid } from "@/components/common/SlotPicker";
-import { rise } from "@/components/common/theme";
+import { rise, typeStyles } from "@/components/common/theme";
 import { Row } from "@/components/common/ui";
 import { Hero, HowItWorks } from "@/components/customer/Hero";
 import { Services } from "@/components/customer/Services";
@@ -179,8 +179,8 @@ export function BookingFlow({ data }: { data: PublicData }) {
             <Paper elevation={10} sx={{ position: "fixed", bottom: 12, left: 12, right: 12, p: 1.5, zIndex: 10, maxWidth: 560, mx: "auto", borderRadius: 999, pl: 3, ...rise() }}>
               <Stack direction="row" sx={{ alignItems: "center", gap: 2 }}>
                 <Box sx={{ flex: 1 }}>
-                  <Typography variant="h6" sx={{ lineHeight: 1.2 }}>{money(total)}</Typography>
-                  <Typography variant="caption" color="text.secondary">{t("selected", { count: picked.length })} · {c("min", { count: duration })}</Typography>
+                  <Typography sx={{ ...typeStyles.price }}>{money(total)}</Typography>
+                  <Typography sx={{ ...typeStyles.small, fontSize: "0.8125rem", color: "text.secondary" }}>{t("selected", { count: picked.length })} · {c("min", { count: duration })}</Typography>
                 </Box>
                 <Button variant="contained" size="large" endIcon={<NextIcon />} onClick={() => { setStep("time"); window.scrollTo({ top: 0 }); }}>{t("chooseTime")}</Button>
               </Stack>

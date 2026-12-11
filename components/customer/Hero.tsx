@@ -9,7 +9,7 @@ import TimeIcon from "@mui/icons-material/ScheduleOutlined";
 import SparkleIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import { HeroArt } from "@/components/art/Illustrations";
 import { useLocalized } from "@/components/common/i18n";
-import { rise } from "@/components/common/theme";
+import { rise, typeStyles } from "@/components/common/theme";
 import type { Business } from "@/lib/salon-template";
 
 const blob = (top: string, left: string, color: string, delay: string) => (
@@ -26,12 +26,12 @@ export function Hero({ business, onStart }: { business: Business; onStart: () =>
       <Box sx={{ position: "relative", display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1.15fr 1fr" }, gap: 2, alignItems: "center", p: { xs: 4, sm: 6 }, backgroundColor: "#E6CBD3", borderRadius: 2, boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)", backdropFilter: "blur(10.5px)", WebkitBackdropFilter: "blur(10.5px)", border: "1px solid rgba(230, 203, 211, 0.6)" }}>
         <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
           <Chip label={t("badge")} size="small" icon={<Box className="pulse" component="span" sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: "#7dffb0" }} />}
-            sx={{ bgcolor: "rgba(255,255,255,.35)", color: "primary.dark", backdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,.45)", boxShadow: "0 4px 12px rgba(0,0,0,.08)", fontWeight: 700, "& .MuiChip-icon": { ml: 1 } }} />
-          <Typography variant="h3" component="h1" sx={{ color: "primary.dark", fontSize: { xs: "2.1rem", sm: "2.9rem" }, lineHeight: 1.15 }}>
+            sx={{ ...typeStyles.button, bgcolor: "rgba(255,255,255,.35)", color: "primary.dark", backdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,.45)", boxShadow: "0 4px 12px rgba(0,0,0,.08)", "& .MuiChip-icon": { ml: 1 } }} />
+          <Typography variant="h3" component="h1" sx={{ ...typeStyles.display, color: "primary.dark" }}>
             {t("title")} <Box component="span" sx={{ color: "#AE2168", display: "block", fontStyle: "italic" }}>{t("titleAccent")}</Box>
           </Typography>
-          <Typography sx={{ opacity: 0.9 }}>{local(business.tagline, business.taglineBn) || t("tagline")}</Typography>
-          <Button size="large" onClick={onStart} endIcon={<ArrowIcon />} sx={{ bgcolor: "primary.dark", color: "#fff", fontWeight: 700, px: 3.5, "&:hover": { bgcolor: "#5b1140", transform: "translateY(-2px)", boxShadow: "0 10px 24px rgba(0,0,0,.25)" } }}>
+          <Typography sx={{ ...typeStyles.body, opacity: 0.9 }}>{local(business.tagline, business.taglineBn) || t("tagline")}</Typography>
+          <Button size="large" onClick={onStart} endIcon={<ArrowIcon />} sx={{ ...typeStyles.button, bgcolor: "primary.dark", color: "#fff", px: 3.5, "&:hover": { bgcolor: "#5b1140", transform: "translateY(-2px)", boxShadow: "0 10px 24px rgba(0,0,0,.25)" } }}>
             {t("cta")}
           </Button>
         </Stack>
@@ -71,10 +71,10 @@ export function HowItWorks() {
       <Box aria-hidden sx={{ position: "absolute", top: "42%", right: -55, width: 130, height: 130, borderRadius: "50%", bgcolor: "rgba(230,203,211,.28)" }} />
       <Box aria-hidden sx={{ position: "absolute", bottom: -90, right: -60, width: 240, height: 240, borderRadius: "50%", bgcolor: "rgba(230,203,211,.34)" }} />
       <Box sx={{ position: "relative", maxWidth: 960, mx: "auto" }}>
-        <Typography sx={{ textAlign: "center", fontSize: 12, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase", color: "#AE2168", mb: 1 }}>
+        <Typography sx={{ ...typeStyles.eyebrow, mb: 1 }}>
           {t("howEyebrow")}
         </Typography>
-        <Typography variant="h4" component="h2" sx={{ textAlign: "center", color: "#410131", fontSize: { xs: "1.65rem", sm: "2.1rem" }, mb: { xs: 3, sm: 4.5 } }}>
+        <Typography variant="h4" component="h2" sx={{ ...typeStyles.sectionTitle }}>
           {t("how")}
         </Typography>
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 40px 1fr 40px 1fr" }, alignItems: "stretch" }}>
@@ -86,8 +86,8 @@ export function HowItWorks() {
                 <Box sx={{ width: 52, height: 52, mx: "auto", my: 1.75, borderRadius: "50%", display: "grid", placeItems: "center", bgcolor: "rgba(230,203,211,.32)", border: "1px solid rgba(230,203,211,.9)", color: "#AE2168" }}>
                   <Icon sx={{ fontSize: 24 }} />
                 </Box>
-                <Typography sx={{ fontWeight: 700, color: "#410131", fontSize: "1rem", mb: 0.5 }}>{t(title)}</Typography>
-                <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.6 }}>{t(body)}</Typography>
+                <Typography sx={{ ...typeStyles.cardTitle, mb: 0.5 }}>{t(title)}</Typography>
+                <Typography sx={{ ...typeStyles.small, color: "text.secondary" }}>{t(body)}</Typography>
               </Box>
             </Fragment>
           ))}

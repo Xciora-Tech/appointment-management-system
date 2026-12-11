@@ -12,7 +12,7 @@ import HandIcon from "@mui/icons-material/BackHand";
 import BrushIcon from "@mui/icons-material/Brush";
 import SpaIcon from "@mui/icons-material/Spa";
 import { useLocalized } from "@/components/common/i18n";
-import { rise } from "@/components/common/theme";
+import { rise, typeStyles } from "@/components/common/theme";
 import { cdn } from "@/lib/cloudinary";
 import type { CategoryView, ServiceView } from "@/types";
 
@@ -79,7 +79,7 @@ function ServiceTile({ name, category, photo }: { name: string; category: string
 function Empty({ text }: { text: string }) {
   return (
     <Box sx={{ bgcolor: "#fff", border: "1px solid rgba(42,22,34,.06)", borderRadius: "15px", boxShadow: CARD_SHADOW, py: 5, px: 2 }}>
-      <Typography role="status" sx={{ textAlign: "center", color: "text.secondary", fontSize: 14 }}>
+      <Typography role="status" sx={{ ...typeStyles.small, textAlign: "center", color: "text.secondary" }}>
         {text}
       </Typography>
     </Box>
@@ -137,13 +137,13 @@ function Card({ service, category, on, onToggle, money, index }: {
         <Typography
           component="h4"
           title={local(service.name, service.nameBn)}
-          sx={{ fontSize: 16, fontWeight: 700, lineHeight: 1.3, color: "text.primary", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}
+          sx={{ ...typeStyles.cardTitle, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}
         >
           {local(service.name, service.nameBn)}
         </Typography>
         {description && (
           <Typography
-            sx={{ mt: 0.25, fontSize: 13, lineHeight: 1.45, color: "text.secondary", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}
+            sx={{ ...typeStyles.small, mt: 0.25, color: "text.secondary", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}
           >
             {description}
           </Typography>
@@ -151,7 +151,7 @@ function Card({ service, category, on, onToggle, money, index }: {
         {service.deposit > 0 && (
           <Box
             component="span"
-            sx={{ mt: 0.75, alignSelf: "flex-start", bgcolor: "rgba(217,138,31,.13)", color: "#9c5a0b", borderRadius: 999, px: 1, py: "2px", fontSize: 11.5, fontWeight: 700, whiteSpace: "nowrap" }}
+            sx={{ mt: 0.75, alignSelf: "flex-start", bgcolor: "rgba(217,138,31,.13)", color: "#9c5a0b", borderRadius: 999, px: 1, py: "2px", ...typeStyles.button, fontSize: "0.75rem", whiteSpace: "nowrap" }}
           >
             <WalletIcon sx={{ fontSize: 13, mr: 0.4, verticalAlign: "-2px" }} />
             {b("deposit", { amount: money(service.deposit) })}
@@ -161,10 +161,10 @@ function Card({ service, category, on, onToggle, money, index }: {
           <Box sx={{ borderTop: "1px solid rgba(42,22,34,.08)", pt: 1, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}>
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, color: "text.secondary", flexBasis: { xs: "100%", sm: "auto" } }}>
               <TimeIcon sx={{ fontSize: 15 }} />
-              <Typography sx={{ fontSize: 13, lineHeight: 1.2 }}>{c("min", { count: service.durationMin })}</Typography>
+              <Typography sx={{ ...typeStyles.small, lineHeight: 1.2 }}>{c("min", { count: service.durationMin })}</Typography>
             </Box>
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, flex: 1, minWidth: 0, flexWrap: "wrap" }}>
-              <Typography sx={{ fontSize: { xs: 20, sm: 21 }, fontWeight: 800, lineHeight: 1.2, color: "text.primary", whiteSpace: "nowrap" }}>
+              <Typography sx={{ ...typeStyles.price, whiteSpace: "nowrap" }}>
                 {money(service.price)}
               </Typography>
               <Button
@@ -183,15 +183,15 @@ function Card({ service, category, on, onToggle, money, index }: {
                   flexGrow: { xs: 1, sm: 0 },
                   flexShrink: 0,
                   maxWidth: "100%",
-                  fontSize: 14,
-                  fontWeight: 700,
+                  ...typeStyles.button,
+                  fontSize: "0.875rem",
                   lineHeight: 1.2,
                   whiteSpace: "nowrap",
                   borderRadius: 999,
                   color: "#fff",
-                  background: on ? "#2e8b57" : "#161014",
-                  transition: "background .18s, box-shadow .18s, transform .18s",
-                  "&:hover": { background: on ? "#277a4b" : "#000", boxShadow: "0 6px 16px rgba(0,0,0,.2)", transform: "translateY(-1px)" },
+                  bgcolor: "primary.dark",
+                  transition: "background-color .18s, box-shadow .18s, transform .18s",
+                  "&:hover": { bgcolor: "#4a0d34", boxShadow: "0 6px 16px rgba(91,17,64,.28)", transform: "translateY(-1px)" },
                   "&:active": { transform: "scale(.97)" },
                   "&:focus-visible": { outline: "2px solid #AE2168", outlineOffset: 2 },
                   "& .MuiButton-startIcon": { mr: 0.5, ml: 0 },
@@ -251,7 +251,7 @@ export function Services({ services, categories = [], picked, category, onCatego
         <Typography
           id="services-heading"
           component="h2"
-          sx={{ textAlign: "center", fontFamily: "inherit", fontWeight: 800, fontSize: { xs: 24, sm: 26, lg: 28 }, lineHeight: 1.2, letterSpacing: "-.01em", color: "text.primary" }}
+          sx={{ ...typeStyles.sectionTitle }}
         >
           {h("services")}
         </Typography>
@@ -277,7 +277,7 @@ export function Services({ services, categories = [], picked, category, onCatego
                 "&::-webkit-scrollbar": { display: "none" },
                 mx: { xs: -2, sm: 0 },
                 px: { xs: 2, sm: 0 },
-                mt: { xs: 2.5, sm: 3 },
+                mt: 0,
                 mb: { xs: 3, sm: 4 },
               }}
             >
@@ -297,8 +297,8 @@ export function Services({ services, categories = [], picked, category, onCatego
                       px: 2,
                       py: 1,
                       font: "inherit",
-                      fontSize: 13.5,
-                      fontWeight: 600,
+                      ...typeStyles.button,
+                      fontSize: "0.875rem",
                       lineHeight: 1,
                       whiteSpace: "nowrap",
                       cursor: "pointer",
@@ -328,7 +328,7 @@ export function Services({ services, categories = [], picked, category, onCatego
                     <Typography
                       id={`services-${cat.id}`}
                       component="h3"
-                      sx={{ mb: 1.5, fontSize: { xs: 16, sm: 17 }, fontWeight: 700, color: "text.primary" }}
+                      sx={{ ...typeStyles.subheading, mb: 1.5 }}
                     >
                       {local(cat.name, cat.nameBn)}
                     </Typography>
