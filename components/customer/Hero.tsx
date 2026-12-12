@@ -9,7 +9,7 @@ import TimeIcon from "@mui/icons-material/ScheduleOutlined";
 import SparkleIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import { HeroArt } from "@/components/art/Illustrations";
 import { useLocalized } from "@/components/common/i18n";
-import { rise, typeStyles } from "@/components/common/theme";
+import { rise, RADIUS, typeStyles } from "@/components/common/theme";
 import type { Business } from "@/lib/salon-template";
 
 const blob = (top: string, left: string, color: string, delay: string) => (
@@ -23,7 +23,7 @@ export function Hero({ business, onStart }: { business: Business; onStart: () =>
     <>
       {blob("-80px", "-60px", "#ff9a8b", "0s")}
       {blob("60%", "55%", "#ffd98a", "-4s")}
-      <Box sx={{ position: "relative", display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1.15fr 1fr" }, gap: 2, alignItems: "center", p: { xs: 4, sm: 6 }, backgroundColor: "#E6CBD3", borderRadius: 2, boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)", backdropFilter: "blur(10.5px)", WebkitBackdropFilter: "blur(10.5px)", border: "1px solid rgba(230, 203, 211, 0.6)" }}>
+      <Box sx={{ position: "relative", display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1.15fr 1fr" }, gap: 2, alignItems: "center", p: { xs: 4, sm: 6 }, backgroundColor: "#E6CBD3", borderRadius: RADIUS.section, overflow: "hidden", boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)", backdropFilter: "blur(10.5px)", WebkitBackdropFilter: "blur(10.5px)", border: "1px solid rgba(230, 203, 211, 0.6)" }}>
         <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
           <Chip label={t("badge")} size="small" icon={<Box className="pulse" component="span" sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: "#7dffb0" }} />}
             sx={{ ...typeStyles.button, bgcolor: "rgba(255,255,255,.35)", color: "primary.dark", backdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,.45)", boxShadow: "0 4px 12px rgba(0,0,0,.08)", "& .MuiChip-icon": { ml: 1 } }} />
@@ -66,7 +66,7 @@ export function HowItWorks() {
     { num: "03", Icon: SparkleIcon, title: "how3Title", body: "how3" },
   ] as const;
   return (
-    <Box sx={{ position: "relative", overflow: "hidden", py: { xs: 5, sm: 7 }, px: { xs: 2, sm: 4 }, backgroundColor: "#FFF9F6", borderRadius: 3 }}>
+    <Box sx={{ position: "relative", overflow: "hidden", py: { xs: 5, sm: 7 }, px: { xs: 2, sm: 4 }, backgroundColor: "#FFF9F6", borderRadius: RADIUS.section }}>
       <Box aria-hidden sx={{ position: "absolute", top: -80, left: -70, width: 210, height: 210, borderRadius: "50%", bgcolor: "rgba(230,203,211,.42)" }} />
       <Box aria-hidden sx={{ position: "absolute", top: "42%", right: -55, width: 130, height: 130, borderRadius: "50%", bgcolor: "rgba(230,203,211,.28)" }} />
       <Box aria-hidden sx={{ position: "absolute", bottom: -90, right: -60, width: 240, height: 240, borderRadius: "50%", bgcolor: "rgba(230,203,211,.34)" }} />
@@ -81,7 +81,7 @@ export function HowItWorks() {
           {steps.map(({ num, Icon, title, body }, i) => (
             <Fragment key={num}>
               {i > 0 && <StepConnector />}
-              <Box sx={{ bgcolor: "#fff", border: "1px solid rgba(230,203,211,.9)", borderRadius: "20px", boxShadow: "0 2px 10px rgba(65,1,49,.04)", px: { xs: 2.5, sm: 2 }, py: { xs: 3, sm: 3.5 }, textAlign: "center", ...rise(i * 2) }}>
+              <Box sx={{ bgcolor: "#fff", border: "1px solid rgba(230,203,211,.9)", borderRadius: RADIUS.card, boxShadow: "0 2px 10px rgba(65,1,49,.04)", px: { xs: 2.5, sm: 2 }, py: { xs: 3, sm: 3.5 }, textAlign: "center", ...rise(i * 2) }}>
                 <Typography sx={{ fontSize: "2rem", fontWeight: 500, lineHeight: 1, letterSpacing: ".04em", color: "#bd8fa3" }}>{num}</Typography>
                 <Box sx={{ width: 52, height: 52, mx: "auto", my: 1.75, borderRadius: "50%", display: "grid", placeItems: "center", bgcolor: "rgba(230,203,211,.32)", border: "1px solid rgba(230,203,211,.9)", color: "#AE2168" }}>
                   <Icon sx={{ fontSize: 24 }} />

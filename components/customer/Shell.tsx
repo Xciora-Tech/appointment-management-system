@@ -23,7 +23,7 @@ function Footer({ data }: { data: PublicData }) {
     <Stack direction="row" sx={{ gap: 1, alignItems: "flex-start" }}>{icon}<Typography sx={{ ...typeStyles.small, color: "inherit" }}>{text}</Typography></Stack>
   );
   return (
-    <Box component="footer" className="no-print" sx={{ background: BRAND_GRADIENT, color: "#fff", mt: 6, pt: 4, pb: 14 }}>
+    <Box component="footer" className="no-print" sx={{ background: BRAND_GRADIENT, color: "#fff", mt: 4, pt: 4, pb: 6 }}>
       <Box sx={{ ...gutter, display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 3 }}>
         <Stack spacing={1}>
           <Brand name={business.name} logo={business.logo} />

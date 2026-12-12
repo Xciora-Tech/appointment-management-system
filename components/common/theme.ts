@@ -5,6 +5,19 @@ export const BRAND_GRADIENT = "linear-gradient(135deg,#4a0d34 0%,#8b2252 45%,#c4
 /** Single source of truth for the two families the site loads (see app/layout.tsx). */
 export const FONT_BODY = '"Plus Jakarta Sans Variable", "Hind Siliguri", system-ui, sans-serif';
 export const FONT_HEADING = '"Playfair Display Variable", "Hind Siliguri", Georgia, serif';
+
+/** Shared border-radius tokens for the home page. Kept as pixel strings so they are not
+ *  accidentally multiplied by the MUI theme's border-radius scale when used in sx. */
+export const RADIUS = {
+  /** Section containers: hero, services, stylists, how-it-works panels. */
+  section: "36px",
+  /** Cards: service cards, stylist cards, step cards. */
+  card: "16px",
+  /** Media/images inside cards, slightly smaller than the card radius. */
+  media: "12px",
+  /** Fully rounded pills and badges. */
+  pill: "9999px",
+} as const;
 const plum = "#8b2252";
 
 /**

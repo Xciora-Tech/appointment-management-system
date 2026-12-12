@@ -12,7 +12,7 @@ import HandIcon from "@mui/icons-material/BackHand";
 import BrushIcon from "@mui/icons-material/Brush";
 import SpaIcon from "@mui/icons-material/Spa";
 import { useLocalized } from "@/components/common/i18n";
-import { rise, typeStyles } from "@/components/common/theme";
+import { rise, RADIUS, typeStyles } from "@/components/common/theme";
 import { cdn } from "@/lib/cloudinary";
 import type { CategoryView, ServiceView } from "@/types";
 
@@ -52,7 +52,7 @@ function ServiceTile({ name, category, photo }: { name: string; category: string
         width: THUMB,
         height: THUMB,
         ...THUMB_DESKTOP,
-        borderRadius: "10px",
+        borderRadius: RADIUS.media,
         overflow: "hidden",
         background: gradient,
       }}
@@ -78,7 +78,7 @@ function ServiceTile({ name, category, photo }: { name: string; category: string
 
 function Empty({ text }: { text: string }) {
   return (
-    <Box sx={{ bgcolor: "#fff", border: "1px solid rgba(42,22,34,.06)", borderRadius: "15px", boxShadow: CARD_SHADOW, py: 5, px: 2 }}>
+    <Box sx={{ bgcolor: "#fff", border: "1px solid rgba(42,22,34,.06)", borderRadius: RADIUS.card, boxShadow: CARD_SHADOW, py: 5, px: 2 }}>
       <Typography role="status" sx={{ ...typeStyles.small, textAlign: "center", color: "text.secondary" }}>
         {text}
       </Typography>
@@ -88,8 +88,8 @@ function Empty({ text }: { text: string }) {
 
 function SkeletonCard() {
   return (
-    <Box sx={{ display: "flex", gap: { xs: 1.5, sm: 2 }, p: { xs: 1.25, sm: 1.5 }, bgcolor: "#fff", border: "1px solid rgba(42,22,34,.06)", borderRadius: "15px", boxShadow: CARD_SHADOW }}>
-      <Skeleton variant="rounded" animation="wave" sx={{ width: THUMB, height: THUMB, ...THUMB_DESKTOP, borderRadius: "10px", flexShrink: 0 }} />
+    <Box sx={{ display: "flex", gap: { xs: 1.5, sm: 2 }, p: { xs: 1.25, sm: 1.5 }, bgcolor: "#fff", border: "1px solid rgba(42,22,34,.06)", borderRadius: RADIUS.card, boxShadow: CARD_SHADOW }}>
+      <Skeleton variant="rounded" animation="wave" sx={{ width: THUMB, height: THUMB, ...THUMB_DESKTOP, borderRadius: RADIUS.media, flexShrink: 0 }} />
       <Box sx={{ flex: 1, minWidth: 0, py: 0.25 }}>
         <Skeleton animation="wave" width="65%" height={24} />
         <Skeleton animation="wave" width="92%" height={16} />
@@ -124,7 +124,7 @@ function Card({ service, category, on, onToggle, money, index }: {
         bgcolor: on ? "rgba(46,139,87,.035)" : "#fff",
         border: "1px solid",
         borderColor: on ? "rgba(46,139,87,.45)" : "rgba(42,22,34,.07)",
-        borderRadius: "15px",
+        borderRadius: RADIUS.card,
         boxShadow: CARD_SHADOW,
         transition: "transform .2s, box-shadow .2s, border-color .2s",
         "&:hover": { transform: "translateY(-2px)", boxShadow: "0 10px 24px rgba(42,22,34,.1)", borderColor: on ? "rgba(46,139,87,.6)" : "rgba(42,22,34,.14)" },
@@ -241,7 +241,7 @@ export function Services({ services, categories = [], picked, category, onCatego
       sx={{
         position: "relative",
         overflow: "hidden",
-        borderRadius: "36px",
+        borderRadius: RADIUS.section,
         backgroundColor: "#FDF3EF",
         py: { xs: 5, sm: 6, lg: 7 },
         px: { xs: 2, sm: 3, lg: 4 },

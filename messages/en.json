@@ -111,6 +111,10 @@
   },
   "auth": {
     "title": "Verify your phone to continue",
+    "welcomeBack": "Welcome back",
+    "noAccount": "Don't have an account?",
+    "createAccount": "Create an account",
+    "backToHome": "Back to home",
     "subtitle": "We'll send a one-time code. No password needed.",
     "googleDone": "Google verified. Add your phone number once to finish.",
     "mobile": "Mobile number",

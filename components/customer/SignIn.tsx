@@ -1,7 +1,7 @@
 "use client";
 import Script from "next/script";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { Alert, Box, Button, Divider, InputAdornment, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
+import { alpha, Alert, Box, Button, Card, CardContent, Divider, InputAdornment, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from "@mui/material";
 import { useTranslations } from "next-intl";
 import PhoneIcon from "@mui/icons-material/PhoneIphone";
 import SmsIcon from "@mui/icons-material/Sms";
@@ -9,6 +9,7 @@ import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import GoogleIcon from "@mui/icons-material/Google";
 import SendIcon from "@mui/icons-material/Send";
 import ShieldIcon from "@mui/icons-material/VerifiedUser";
+import { gutter, RADIUS, typeStyles } from "@/components/common/theme";
 import { useGet, useSend, useSession } from "@/redux/hooks";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -97,47 +98,186 @@ export function SignIn({ googleEnabled }: { googleEnabled: boolean }) {
       else setLinkTicket(res.linkTicket!);
     });
 
+  const inputSx = {
+    borderRadius: RADIUS.media,
+    "& .MuiOutlinedInput-root": {
+      backgroundColor: "#fff",
+      borderColor: "divider",
+      "&:hover": { borderColor: "text.secondary" },
+      "&.Mui-focused": {
+        borderColor: "primary.main",
+        boxShadow: `0 0 0 3px ${alpha("#8b2252", 0.12)}`,
+      },
+    },
+    "& .MuiInputLabel-root": { color: "text.secondary" },
+    "& .MuiInputLabel-root.Mui-focused": { color: "primary.main" },
+  };
+
   return (
-    <Stack spacing={1.5} component="form" onSubmit={(e: React.FormEvent) => { e.preventDefault(); void (sent ? verify() : requestCode()); }}>
-      <Stack direction="row" sx={{ gap: 1.5, alignItems: "center" }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: 3, display: "grid", placeItems: "center", bgcolor: "rgba(139,34,82,.1)", color: "primary.main" }}><ShieldIcon /></Box>
-        <Box>
-          <Typography variant="h6" sx={{ lineHeight: 1.3 }}>{t("title")}</Typography>
-          <Typography variant="body2" color="text.secondary">{t("subtitle")}</Typography>
-        </Box>
-      </Stack>
-      {error && <Alert severity="error">{error}</Alert>}
-      {linkTicket && <Alert severity="info">{t("googleDone")}</Alert>}
-      {!sent ? (
-        <Fragment key="phone">
-          <TextField label={t("mobile")} placeholder="01XXXXXXXXX" slotProps={{ input: { startAdornment: <InputAdornment position="start"><PhoneIcon fontSize="small" /></InputAdornment> } }} type="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} />
-          <TextField label={bk("yourName")} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
-          <ToggleButtonGroup exclusive fullWidth size="small" value={channel} onChange={(_, v) => v && setChannel(v)}>
-            <ToggleButton value="whatsapp" sx={{ gap: 1 }}><WhatsAppIcon fontSize="small" />WhatsApp</ToggleButton>
-            <ToggleButton value="sms" sx={{ gap: 1 }}><SmsIcon fontSize="small" />SMS</ToggleButton>
-          </ToggleButtonGroup>
-          {SITE_KEY ? (
-            <Turnstile onToken={setToken} round={round} />
-          ) : (
-            <TextField label={t("captcha", { question: challenge.data?.question ?? "…" })} inputMode="numeric" required value={answer} onChange={(e) => setAnswer(e.target.value)} />
-          )}
-          <Button type="submit" variant="contained" size="large" startIcon={<SendIcon />} loading={busy}>{t("sendCode")}</Button>
-          {googleEnabled && !linkTicket && (
-            <>
-              <Divider>{t("or")}</Divider>
-              <Button variant="outlined" startIcon={<GoogleIcon />} onClick={google} disabled={busy}>{t("google")}</Button>
-            </>
-          )}
-        </Fragment>
-      ) : (
-        <Fragment key="code">
-          <Typography variant="body2">{t("enterCode", { phone: sent.phone })}</Typography>
-          {sent.devCode && <Alert severity="warning">{t("devCode", { code: sent.devCode })}</Alert>}
-          <TextField label={t("code")} inputMode="numeric" autoComplete="one-time-code" required autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
-          <Button type="submit" variant="contained" size="large" startIcon={<ShieldIcon />} loading={busy} disabled={code.length !== 6}>{t("verify")}</Button>
-          <Button onClick={() => { setSent(null); setError(""); }}>{t("change")}</Button>
-        </Fragment>
-      )}
-    </Stack>
+    <Box sx={{ ...gutter, display: "flex", flexDirection: "column", background: "#fefbf6" }}>
+        <Box sx={{ maxWidth: 460, mx: "auto", width: "100%", display: "flex", flexDirection: "column", justifyContent: "flex-start" }}>
+          <Card
+            component="form"
+            onSubmit={(e: React.FormEvent) => { e.preventDefault(); void (sent ? verify() : requestCode()); }}
+          sx={{
+            borderRadius: RADIUS.card,
+            border: 1,
+            borderColor: "divider",
+            boxShadow: "0 4px 24px rgba(0,0,0,.06)",
+            bgcolor: "#fff",
+            p: { xs: 1.5, sm: 2 },
+            mb: 0,
+            display: "flex",
+            flexDirection: "column",
+            gap: 1,
+          }}
+        >
+          <CardContent sx={{ p: 0 }}>
+            <Stack spacing={1.5}>
+              <Stack direction="row" sx={{ gap: 1, alignItems: "center", justifyContent: "center" }}>
+                <Box sx={{ width: 44, height: 44, borderRadius: RADIUS.pill, display: "grid", placeItems: "center", bgcolor: "rgba(139,34,82,.1)", color: "primary.main" }}><ShieldIcon /></Box>
+                <Box sx={{ textAlign: "left" }}>
+                  <Typography component="h2" sx={{ ...typeStyles.sectionTitle, mb: 0, textAlign: "left" }}>{t("welcomeBack")}</Typography>
+                  <Typography sx={{ ...typeStyles.small, color: "text.secondary" }}>{t("subtitle")}</Typography>
+                </Box>
+              </Stack>
+              {error && <Alert severity="error">{error}</Alert>}
+              {linkTicket && <Alert severity="info">{t("googleDone")}</Alert>}
+              {!sent ? (
+                <Fragment key="phone">
+                  <TextField
+                    label={t("mobile")}
+                    placeholder="01XXXXXXXXX"
+                    slotProps={{ input: { startAdornment: <InputAdornment position="start"><PhoneIcon fontSize="small" /></InputAdornment> } }}
+                    type="tel"
+                    autoComplete="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    sx={{ ...inputSx, minHeight: { xs: 44, sm: 40 } }}
+                  />
+                  <TextField
+                    label={bk("yourName")}
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    sx={{ ...inputSx, minHeight: { xs: 44, sm: 40 } }}
+                  />
+                  <ToggleButtonGroup
+                    exclusive
+                    fullWidth
+                    size="small"
+                    value={channel}
+                    onChange={(_, v) => v && setChannel(v)}
+                    sx={{
+                      minHeight: { xs: 44, sm: 40 },
+                      display: "flex",
+                      gap: 0.5,
+                    }}
+                  >
+                    <ToggleButton
+                      value="whatsapp"
+                      sx={{
+                        gap: 1,
+                        flex: 1,
+                        borderRadius: "9999px !important",
+                        color: "text.secondary",
+                        fontWeight: 600,
+                        border: "1px solid",
+                        borderColor: "divider",
+                        "&:hover": { bgcolor: "rgba(139,34,82,.08)", borderColor: "text.secondary" },
+                        "&.Mui-selected": {
+                          bgcolor: "primary.dark",
+                          color: "#fff",
+                          borderColor: "primary.dark",
+                          "& .MuiSvgIcon-root": { color: "#fff" },
+                          "&:hover": { bgcolor: "#4a0d34" },
+                        },
+                        "&:focus-visible": {
+                          outline: `2px solid #AE2168`,
+                          outlineOffset: 2,
+                        },
+                      }}
+                    >
+                      <WhatsAppIcon fontSize="small" />WhatsApp
+                    </ToggleButton>
+                    <ToggleButton
+                      value="sms"
+                      sx={{
+                        gap: 1,
+                        flex: 1,
+                        borderRadius: "9999px !important",
+                        color: "text.secondary",
+                        fontWeight: 600,
+                        border: "1px solid",
+                        borderColor: "divider",
+                        "&:hover": { bgcolor: "rgba(139,34,82,.08)", borderColor: "text.secondary" },
+                        "&.Mui-selected": {
+                          bgcolor: "primary.dark",
+                          color: "#fff",
+                          borderColor: "primary.dark",
+                          "& .MuiSvgIcon-root": { color: "#fff" },
+                          "&:hover": { bgcolor: "#4a0d34" },
+                        },
+                        "&:focus-visible": {
+                          outline: `2px solid #AE2168`,
+                          outlineOffset: 2,
+                        },
+                      }}
+                    >
+                      <SmsIcon fontSize="small" />SMS
+                    </ToggleButton>
+                  </ToggleButtonGroup>
+                  {SITE_KEY ? (
+                    <Turnstile onToken={setToken} round={round} />
+                  ) : (
+                    <TextField
+                      label={t("captcha", { question: challenge.data?.question ?? "…" })}
+                      inputMode="numeric"
+                      required
+                      value={answer}
+                      onChange={(e) => setAnswer(e.target.value)}
+                      sx={{ ...inputSx, minHeight: { xs: 44, sm: 40 } }}
+                    />
+                  )}
+                  <Button type="submit" variant="contained" size="large" startIcon={<SendIcon />} loading={busy} sx={{ minHeight: { xs: 44, sm: 40 } }}>
+                    {t("sendCode")}
+                  </Button>
+                  {googleEnabled && !linkTicket && (
+                    <>
+                      <Divider sx={{ my: 1.5 }}>{t("or")}</Divider>
+                      <Button variant="outlined" fullWidth startIcon={<GoogleIcon />} onClick={google} disabled={busy} sx={{ minHeight: { xs: 44, sm: 40 } }}>
+                        {t("google")}
+                      </Button>
+                    </>
+                  )}
+                </Fragment>
+              ) : (
+                <Fragment key="code">
+                  <Typography sx={{ ...typeStyles.small, color: "text.primary" }}>{t("enterCode", { phone: sent.phone })}</Typography>
+                  {sent.devCode && <Alert severity="warning">{t("devCode", { code: sent.devCode })}</Alert>}
+                  <TextField
+                    label={t("code")}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    required
+                    autoFocus
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    sx={{ ...inputSx, minHeight: { xs: 44, sm: 40 } }}
+                  />
+                  <Button type="submit" variant="contained" size="large" startIcon={<ShieldIcon />} loading={busy} disabled={code.length !== 6} sx={{ minHeight: { xs: 44, sm: 40 } }}>
+                    {t("verify")}
+                  </Button>
+                  <Button onClick={() => { setSent(null); setError(""); }} variant="text" sx={{ color: "text.secondary", fontWeight: 600, mt: 0.5 }}>
+                    {t("change")}
+                  </Button>
+                </Fragment>
+              )}
+            </Stack>
+          </CardContent>
+        </Card>
+      </Box>
+    </Box>
   );
 }

@@ -233,7 +233,7 @@ export function BookingFlow({ data }: { data: PublicData }) {
             </CardContent>
           </Card>
           {!session.ready ? null : !session.signedIn ? (
-            <Card sx={rise(2)}><CardContent><SignIn googleEnabled={data.googleEnabled} /></CardContent></Card>
+            <SignIn googleEnabled={data.googleEnabled} />
           ) : (
             <Stack spacing={1.5} sx={rise(2)}>
               {me.data && <Typography variant="body2">{t("bookingAs", { name: me.data.name || me.data.phone, phone: me.data.phone })}</Typography>}

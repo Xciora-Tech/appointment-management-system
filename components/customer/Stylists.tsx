@@ -5,6 +5,7 @@ import { Box, IconButton, Skeleton, Typography } from "@mui/material";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { cdn } from "@/lib/cloudinary";
+import { RADIUS } from "@/components/common/theme";
 import { typeStyles } from "@/components/common/theme";
 import type { PublicData } from "@/types";
 
@@ -44,7 +45,7 @@ const ARROW_SX = {
 function StylistPhoto({ name, src }: { name: string; src?: string }) {
   const [failed, setFailed] = useState(false);
   return (
-    <Box sx={{ position: "relative", aspectRatio: "4 / 5", borderRadius: "12px", overflow: "hidden", bgcolor: "#f6e7e9" }}>
+    <Box sx={{ position: "relative", aspectRatio: "4 / 5", borderRadius: RADIUS.media, overflow: "hidden", bgcolor: "#f6e7e9" }}>
       {src && !failed ? (
         <Box
           component="img"
@@ -66,8 +67,8 @@ function StylistPhoto({ name, src }: { name: string; src?: string }) {
 
 function SkeletonCard() {
   return (
-    <Box component="li" sx={{ flex: "0 0 var(--card-w)", listStyle: "none", bgcolor: "#fff", borderRadius: "16px", boxShadow: "0 4px 16px rgba(0,0,0,.04)", p: "10px" }}>
-      <Skeleton variant="rounded" animation="wave" sx={{ aspectRatio: "4 / 5", height: "auto", borderRadius: "12px" }} />
+    <Box component="li" sx={{ flex: "0 0 var(--card-w)", listStyle: "none", bgcolor: "#fff", borderRadius: RADIUS.card, boxShadow: "0 4px 16px rgba(0,0,0,.04)", p: "10px" }}>
+      <Skeleton variant="rounded" animation="wave" sx={{ aspectRatio: "4 / 5", height: "auto", borderRadius: RADIUS.media }} />
       <Skeleton animation="wave" width="65%" height={20} sx={{ mx: "auto", mt: 1 }} />
     </Box>
   );
@@ -172,7 +173,7 @@ export function Stylists({ stylists }: { stylists?: Stylist[] }) {
     <Box
       component="section"
       aria-labelledby="stylists-heading"
-      sx={{ position: "relative", overflow: "hidden", borderRadius: 3, backgroundColor: "#FFF9F6", py: { xs: 5, sm: 6, lg: 8 } }}
+      sx={{ position: "relative", overflow: "hidden", borderRadius: RADIUS.section, backgroundColor: "#FFF9F6", py: { xs: 5, sm: 6, lg: 8 } }}
     >
       <Box sx={{ maxWidth: 1200, mx: "auto" }}>
         <Typography
@@ -240,7 +241,7 @@ export function Stylists({ stylists }: { stylists?: Stylist[] }) {
                       scrollSnapAlign: "start",
                       scrollMarginInline: { xs: "16px", sm: "20px", lg: 0 },
                       bgcolor: "#fff",
-                      borderRadius: "16px",
+                      borderRadius: RADIUS.card,
                       boxShadow: "0 4px 16px rgba(0,0,0,.06)",
                       p: "10px",
                       outline: "none",

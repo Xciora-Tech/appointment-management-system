@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Box, Button, Card, CardActionArea, CardContent, IconButton, MenuItem, Stack, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { Box, Button, Card, CardActionArea, IconButton, MenuItem, Stack, Tab, Tabs, TextField, Typography } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import LogoutIcon from "@mui/icons-material/Logout";
 import AddIcon from "@mui/icons-material/AddCircle";
@@ -51,7 +51,7 @@ export function MyBookings({ data }: { data: PublicData }) {
   const [now] = useState(() => Date.now());
 
   if (!session.ready) return <Loading />;
-  if (!session.signedIn) return <Card sx={rise()}><CardContent><SignIn googleEnabled={data.googleEnabled} /></CardContent></Card>;
+  if (!session.signedIn) return <SignIn googleEnabled={data.googleEnabled} />;
 
   const group = (a: AppointmentView) =>
     a.status === "cancelled" ? "cancelled" : a.status === "completed" || a.status === "no_show" || Date.parse(a.endAt) < now ? "past" : "upcoming";
