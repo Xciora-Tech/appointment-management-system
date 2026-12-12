@@ -137,7 +137,7 @@ export function MyBookings({ data }: { data: PublicData }) {
         <Blob sx={{ bottom: -50, right: -30, width: "clamp(100px, 20vw, 220px)", height: "clamp(100px, 20vw, 220px)", bgcolor: BLOB_PINK } } />
 
         <Box sx={{ maxWidth: 800, mx: "auto", width: "100%", pt: { xs: 4, sm: 8 }, pb: 5, px: { xs: 2, sm: 3 }, flex: 1 }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 20, mb: 5 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 16, mb: 5 }}>
             <Box sx={{ position: "relative", display: "inline-flex" }}>
               <Box
                 component="button"
