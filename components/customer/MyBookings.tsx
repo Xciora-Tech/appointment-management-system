@@ -28,7 +28,7 @@ const DATE_CRIMSON = "#A01D5C";
 const GRADIENT_ACTIVE_TAB = "linear-gradient(90deg,#8B1A5B,#F0907A)";
 const GRADIENT_BOOK_BUTTON = "linear-gradient(90deg,#7A1650,#F4A07A)";
 const GRADIENT_AVATAR = "linear-gradient(135deg,#8B1A5B,#E8896F)";
-const HALO_PINK = "rgba(249, 221, 226, 0.3)";
+const HALO_PINK = "rgba(240,160,180,0.3)";
 const SHADOW_CARD = "0 8px 30px rgba(120,30,80,0.08)";
 const SHADOW_CARD_HOVER = "0 14px 40px rgba(120,30,80,0.12)";
 
@@ -131,13 +131,13 @@ export function MyBookings({ data }: { data: PublicData }) {
   return (
     <Box component="main" sx={{ background: BG_CREAM, minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
       <Box sx={{ position: "relative", overflow: "hidden" }}>
-        <Blob sx={{ top: -30, left: -30, width: "clamp(140px, 20vw, 220px)", height: "clamp(140px, 20vw, 220px)", bgcolor: BLOB_PINK } } />
-        <Blob sx={{ top: -50, right: -30, width: "clamp(160px, 22vw, 240px)", height: "clamp(160px, 22vw, 240px)", bgcolor: BLOB_PINK } } />
-        <Blob sx={{ bottom: -30, left: -30, width: "clamp(130px, 18vw, 180px)", height: "clamp(130px, 18vw, 180px)", bgcolor: BLOB_PINK } } />
-        <Blob sx={{ bottom: -50, right: -30, width: "clamp(150px, 20vw, 220px)", height: "clamp(150px, 20vw, 220px)", bgcolor: BLOB_PINK } } />
+        <Blob sx={{ top: -30, left: -30, width: "clamp(100px, 20vw, 220px)", height: "clamp(100px, 20vw, 220px)", bgcolor: BLOB_PINK } } />
+        <Blob sx={{ top: -50, right: -30, width: "clamp(120px, 22vw, 240px)", height: "clamp(120px, 22vw, 240px)", bgcolor: BLOB_PINK } } />
+        <Blob sx={{ bottom: -30, left: -30, width: "clamp(80px, 18vw, 180px)", height: "clamp(80px, 18vw, 180px)", bgcolor: BLOB_PINK } } />
+        <Blob sx={{ bottom: -50, right: -30, width: "clamp(100px, 20vw, 220px)", height: "clamp(100px, 20vw, 220px)", bgcolor: BLOB_PINK } } />
 
-        <Box sx={{ maxWidth: 800, mx: "auto", width: "100%", pt: { xs: 2, sm: 3 }, pb: 5, px: { xs: 2, sm: 3 }, flex: 1 }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 2, sm: 3 }, mb: 5 }}>
+        <Box sx={{ maxWidth: 800, mx: "auto", width: "100%", pt: { xs: 4, sm: 8 }, pb: 5, px: { xs: 2, sm: 3 }, flex: 1 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 20, mb: 5 }}>
             <Box sx={{ position: "relative", display: "inline-flex" }}>
               <Box
                 component="button"
@@ -151,9 +151,14 @@ export function MyBookings({ data }: { data: PublicData }) {
                   placeItems: "center",
                   fontFamily: FONT_HEADING,
                   fontWeight: 700,
-                  fontSize: { xs: "24px", sm: "32px" },
+                  fontSize: { xs: "32px", sm: "44px" },
                   zIndex: 1,
                   cursor: "pointer",
+                  "&:hover": {
+                    opacity: 0.92,
+                    transform: "scale(1.02)",
+                    transition: "transform .2s, opacity .2s",
+                  },
                 }}
                 aria-label="profile-menu"
                 onClick={(e) => {
