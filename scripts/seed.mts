@@ -1,15 +1,17 @@
 /** Creates default roles, business settings, the salon template and the first Super-Admin. Safe to re-run. */
 import { MongoClient, ObjectId } from "mongodb";
 import { buildTemplate } from "../lib/build-template.ts";
+import { dbName } from "../lib/mongo-uri.ts";
 import { hashPassword } from "../lib/password.ts";
 import { DEFAULT_ROLES, SUPER_ADMIN } from "../lib/permissions.ts";
 import { DEFAULT_BUSINESS, DEFAULT_TEMPLATES } from "../lib/salon-template.ts";
 
-const { MONGODB_URI, MONGODB_DB = "salonbook", SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD } = process.env;
+const { MONGODB_URI, SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD } = process.env;
 if (!MONGODB_URI) throw new Error("MONGODB_URI is required");
+if (!dbName(MONGODB_URI)) throw new Error("MONGODB_URI must name a database, e.g. mongodb://127.0.0.1:27017/salonbook");
 
 const client = await new MongoClient(MONGODB_URI).connect();
-const db = client.db(MONGODB_DB);
+const db = client.db();
 
 for (const role of DEFAULT_ROLES) {
   await db.collection("roles").updateOne({ key: role.key }, { $setOnInsert: { ...role, system: role.key === SUPER_ADMIN } }, { upsert: true });

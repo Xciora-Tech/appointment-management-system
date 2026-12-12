@@ -8,7 +8,11 @@ command -v mongodump >/dev/null || { echo "mongodump not found: install MongoDB 
 DIR="${BACKUP_DIR:-backups}"
 mkdir -p "$DIR"
 umask 077
-FILE="$DIR/${MONGODB_DB:-salonbook}-$(date +%F-%H%M).gz"
-mongodump --uri="$MONGODB_URI" --db="${MONGODB_DB:-salonbook}" --archive="$FILE" --gzip
+# The database to dump is the one named by MONGODB_URI's path (e.g. ...mongodb.net/salonbook).
+path="${MONGODB_URI%%\?*}"
+db=""
+case "${path#*://}" in */*) db="${path##*/}" ;; esac
+FILE="$DIR/${db:-all}-$(date +%F-%H%M).gz"
+mongodump --uri="$MONGODB_URI" --archive="$FILE" --gzip
 find "$DIR" -name '*.gz' -mtime "+${BACKUP_KEEP_DAYS:-14}" -delete
 echo "Saved $FILE"

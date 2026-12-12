@@ -1,23 +1,26 @@
 /**
  * End-to-end API test against a running dev server and a throwaway database.
- *   MONGODB_DB=salonbook_e2e pnpm dev -p 3100     (terminal 1)
- *   MONGODB_DB=salonbook_e2e pnpm test:e2e        (terminal 2)
- * The database named by MONGODB_DB is DROPPED first, so its name must end in "_e2e".
+ *   pnpm dev:e2e     (terminal 1)
+ *   pnpm test:e2e    (terminal 2)
+ * Both run on the "<db>_e2e" database derived from MONGODB_URI, which is DROPPED first.
  */
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { MongoClient } from "mongodb";
+import { e2eUri } from "../lib/mongo-uri.ts";
 import { totpAt } from "../lib/totp.ts";
 import { addDays, toLocal, weekday } from "../lib/time.ts";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3100";
-const { MONGODB_URI, MONGODB_DB, SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD } = process.env;
-if (!MONGODB_DB?.endsWith("_e2e")) throw new Error('Refusing to run: MONGODB_DB must end in "_e2e"');
+const { MONGODB_URI, SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD } = process.env;
+if (!MONGODB_URI) throw new Error("MONGODB_URI is required");
+// e2eUri() always appends "_e2e", so the drop below can never reach real data.
+const uri = e2eUri(MONGODB_URI);
 
-const db = (await new MongoClient(MONGODB_URI!).connect());
-await db.db(MONGODB_DB).dropDatabase();
+const mongo = await new MongoClient(uri).connect();
+await mongo.db().dropDatabase();
 // The server may already hold index promises, so recreate the guard indexes it relies on.
-execFileSync(process.execPath, ["scripts/seed.mts"], { env: process.env, stdio: "inherit" });
+execFileSync(process.execPath, ["scripts/seed.mts"], { env: { ...process.env, MONGODB_URI: uri }, stdio: "inherit" });
 
 class Client {
   cookies = new Map<string, string>();
@@ -212,10 +215,10 @@ assert.ok(refreshed.data.accessToken);
 step("session refresh");
 
 // ── reminders follow the appointment
-const notes = db.db(MONGODB_DB).collection("notifications");
+const notes = mongo.db().collection("notifications");
 const { ObjectId } = await import("mongodb");
 assert.equal(await notes.countDocuments({ appointmentId: new ObjectId(booked.id as string), type: /^reminder/, status: "queued" }), 0);
 step("reminders cancelled with the booking");
 
-await db.close();
+await mongo.close();
 console.log("\nAll end-to-end checks passed");

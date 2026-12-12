@@ -98,8 +98,8 @@ text correct. Menus and buttons are hidden on paper and a salon letterhead is ad
 
 ```bash
 pnpm test                                    # pricing, refund, slot, TOTP rules, translation parity
-MONGODB_DB=salonbook_e2e NEXT_DIST_DIR=.next-e2e pnpm dev -p 3100   # then, in another terminal:
-MONGODB_DB=salonbook_e2e pnpm test:e2e       # full flows; drops that database first
+pnpm dev:e2e                                 # dev server on the "<db>_e2e" database; then, in another terminal:
+pnpm test:e2e                                # full flows; drops that database first
 ```
 
 ## Not included

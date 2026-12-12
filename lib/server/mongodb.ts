@@ -17,7 +17,7 @@ function getClient() {
 }
 
 export async function collections() {
-  const db = (await getClient()).db(getEnv().MONGODB_DB);
+  const db = (await getClient()).db(); // the database named by MONGODB_URI
   g._indexes ??= ensureIndexes(db).catch((err) => {
     g._indexes = undefined;
     throw err; // never serve bookings without the unique indexes

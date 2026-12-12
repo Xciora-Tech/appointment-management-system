@@ -11,6 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test tests/unit.test.mts",
     "test:e2e": "node --env-file=.env tests/e2e.mts",
+    "dev:e2e": "node --env-file=.env scripts/dev-e2e.mts",
     "seed": "node --env-file=.env scripts/seed.mts",
     "backup": "sh scripts/backup.sh"
   },

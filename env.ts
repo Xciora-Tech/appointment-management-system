@@ -1,13 +1,17 @@
 import "server-only";
 import { z } from "zod";
+import { dbName } from "@/lib/mongo-uri";
 
 const optional = z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.string().optional());
 
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   APP_URL: z.url().default("http://localhost:3000"),
-  MONGODB_URI: z.string().min(1, "MONGODB_URI is required"),
-  MONGODB_DB: z.string().min(1).default("salonbook"),
+  /** The database name is part of this connection string (e.g. ...mongodb.net/salonbook). */
+  MONGODB_URI: z
+    .string()
+    .min(1, "MONGODB_URI is required")
+    .refine((v) => dbName(v) !== "", "MONGODB_URI must name a database, e.g. mongodb://127.0.0.1:27017/salonbook"),
   /** Signs access tokens and manage links, and encrypts stored provider credentials. */
   APP_SECRET: z.string().min(32, "APP_SECRET must be at least 32 characters"),
   CRON_SECRET: optional,
