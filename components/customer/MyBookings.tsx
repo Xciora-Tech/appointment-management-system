@@ -2,15 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import {
-  Box,
-  Button,
-  Card,
-  Menu,
-  MenuItem,
-  TextField,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Card, Menu, MenuItem, TextField, Typography } from "@mui/material";
 import AddIcon from "@mui/icons-material/AddCircle";
 import ChevronIcon from "@mui/icons-material/ChevronRight";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
@@ -25,7 +17,6 @@ import { useGet, useSend, useSession } from "@/redux/hooks";
 import { toLocal } from "@/lib/time";
 import type { AppointmentView, CustomerView, PublicData } from "@/types";
 
-/** Design tokens matching the target design. */
 const BG_CREAM = "#FDF8F5";
 const BLOB_PINK = "rgba(249, 221, 226, 0.5)";
 const DIVIDER_LINE = "#EADDE0";
@@ -91,13 +82,13 @@ function TabButton({
     <Button
       onClick={onClick}
       sx={{
-        flex: 1,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         gap: 1,
         height: { xs: 40, sm: 52 },
         px: { xs: 16, sm: 24 },
+        minWidth: 0,
         borderRadius: RADIUS.pill,
         fontFamily: FONT_BODY,
         fontWeight: active ? 700 : 500,
@@ -110,7 +101,7 @@ function TabButton({
       }}
     >
       <Icon sx={{ fontSize: { xs: 18, sm: 20 } }} />
-      <Typography sx={{ display: { xs: "none", sm: "inline" } }}>{label}</Typography>
+      <Typography sx={{ fontSize: { xs: "14px", sm: "16px" } }}>{label}</Typography>
     </Button>
   );
 }
@@ -138,17 +129,14 @@ export function MyBookings({ data }: { data: PublicData }) {
   const name = me.data?.name || me.data?.phone || "";
 
   return (
-    <>
-      <Box component="main" sx={{ background: BG_CREAM, minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
+    <Box component="main" sx={{ background: BG_CREAM, minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
       <Box sx={{ position: "relative", overflow: "hidden" }}>
-        {/* Decorative corner blobs */}
-        <Blob sx={{ top: { xs: "-30px", sm: "-50px" }, left: { xs: "-20px", sm: "-40px" }, width: { xs: "140px", sm: "200px" }, height: { xs: "140px", sm: "200px" }, bgcolor: BLOB_PINK } } />
-        <Blob sx={{ top: { xs: "-40px", sm: "-60px" }, right: { xs: "-20px", sm: "-40px" }, width: { xs: "160px", sm: "240px" }, height: { xs: "160px", sm: "240px" }, bgcolor: BLOB_PINK } } />
-        <Blob sx={{ bottom: { xs: "-30px", sm: "-50px" }, left: { xs: "-20px", sm: "-30px" }, width: { xs: "130px", sm: "180px" }, height: { xs: "130px", sm: "180px" }, bgcolor: BLOB_PINK } } />
-        <Blob sx={{ bottom: { xs: "-40px", sm: "-60px" }, right: { xs: "-20px", sm: "-40px" }, width: { xs: "150px", sm: "220px" }, height: { xs: "150px", sm: "220px" }, bgcolor: BLOB_PINK } } />
+        <Blob sx={{ top: -30, left: -30, width: "clamp(140px, 20vw, 220px)", height: "clamp(140px, 20vw, 220px)", bgcolor: BLOB_PINK } } />
+        <Blob sx={{ top: -50, right: -30, width: "clamp(160px, 22vw, 240px)", height: "clamp(160px, 22vw, 240px)", bgcolor: BLOB_PINK } } />
+        <Blob sx={{ bottom: -30, left: -30, width: "clamp(130px, 18vw, 180px)", height: "clamp(130px, 18vw, 180px)", bgcolor: BLOB_PINK } } />
+        <Blob sx={{ bottom: -50, right: -30, width: "clamp(150px, 20vw, 220px)", height: "clamp(150px, 20vw, 220px)", bgcolor: BLOB_PINK } } />
 
         <Box sx={{ maxWidth: 800, mx: "auto", width: "100%", pt: { xs: 2, sm: 3 }, pb: 5, px: { xs: 2, sm: 3 }, flex: 1 }}>
-          {/* Profile Header */}
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 2, sm: 3 }, mb: 5 }}>
             <Box sx={{ position: "relative", display: "inline-flex" }}>
               <Box
@@ -243,14 +231,12 @@ export function MyBookings({ data }: { data: PublicData }) {
             </MenuItem>
           </Menu>
 
-          {/* Tabs */}
-          <Box sx={{ display: "flex", gap: { xs: 0.5, sm: 1 }, mb: { xs: 3, sm: 5 } }}>
+          <Box sx={{ display: "flex", gap: 1, mb: { xs: 3, sm: 4 } }}>
             <TabButton active={tab === "upcoming"} onClick={() => setTab("upcoming")} icon={EventAvailableIcon} label={t("upcoming")} />
             <TabButton active={tab === "past"} onClick={() => setTab("past")} icon={HistoryIcon} label={t("past")} />
             <TabButton active={tab === "cancelled"} onClick={() => setTab("cancelled")} icon={EventBusyIcon} label={t("cancelled")} />
           </Box>
 
-          {/* Hairline divider */}
           <Box sx={{ borderBottom: `1px solid ${DIVIDER_LINE}`, mb: { xs: 3, sm: 4 } }} />
 
           {!list.data ? (
@@ -286,7 +272,6 @@ export function MyBookings({ data }: { data: PublicData }) {
                     }}
                   >
                     <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 2, sm: 3 }, width: "100%" }}>
-                      {/* Date block */}
                       <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", minWidth: { xs: "56px", sm: "72px" } }}>
                         <Typography
                           component="span"
@@ -312,11 +297,7 @@ export function MyBookings({ data }: { data: PublicData }) {
                           {month}
                         </Typography>
                       </Box>
-
-                      {/* Vertical divider */}
                       <Box sx={{ borderLeft: `1px solid ${DIVIDER_VERTICAL}`, height: { xs: "40px", sm: "56px" }, mx: { xs: 1.5, sm: 2 } }} />
-
-                      {/* Details block */}
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography
                           sx={{
@@ -345,17 +326,13 @@ export function MyBookings({ data }: { data: PublicData }) {
                           {services}
                         </Typography>
                       </Box>
-
-                      {/* Chevron */}
                       <ChevronIcon sx={{ color: TEXT_MUTED, fontSize: { xs: 18, sm: 20 } }} />
                     </Box>
                   </Card>
                 );
               })}
             </>
-          )
-        }
-        {/* Book button */}
+          )}
           <Box sx={{ mt: { xs: 3, sm: 4 }, textAlign: "center" }}>
             <Button
               component={Link}
@@ -402,10 +379,9 @@ export function MyBookings({ data }: { data: PublicData }) {
           </Box>
         </Box>
       </Box>
+      {editing && me.data && <Profile me={me.data} onClose={() => setEditing(false)} />}
     </Box>
-    {editing && me.data && <Profile me={me.data} onClose={() => setEditing(false)} />}
-  </>
-);
+  );
 }
 
 export default MyBookings;
