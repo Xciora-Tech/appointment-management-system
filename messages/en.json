@@ -204,6 +204,7 @@
       "schedule": "My schedule"
     },
     "login": {
+      "eyebrow": "Salon admin",
       "title": "Welcome back",
       "subtitle": "Sign in to run your salon day.",
       "password": "Password",
