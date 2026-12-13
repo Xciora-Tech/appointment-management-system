@@ -14,7 +14,7 @@ import { Loading } from "@/components/common/ui";
 import { useGet } from "@/redux/hooks";
 import type { PublicData } from "@/types";
 
-function Footer({ data }: { data: PublicData }) {
+function Footer({ data, flush }: { data: PublicData; flush?: boolean }) {
   const t = useTranslations("shell");
   const f = useFormat();
   const local = useLocalized();
@@ -23,7 +23,7 @@ function Footer({ data }: { data: PublicData }) {
     <Stack direction="row" sx={{ gap: 1, alignItems: "flex-start" }}>{icon}<Typography sx={{ ...typeStyles.small, color: "inherit" }}>{text}</Typography></Stack>
   );
   return (
-    <Box component="footer" className="no-print" sx={{ background: BRAND_GRADIENT, color: "#fff", mt: 4, pt: 4, pb: 6 }}>
+    <Box component="footer" className="no-print" sx={{ background: BRAND_GRADIENT, color: "#fff", mt: flush ? 0 : 4, pt: 4, pb: 6 }}>
       <Box sx={{ ...gutter, display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, 1fr)" }, gap: 3 }}>
         <Stack spacing={1}>
           <Brand name={business.name} logo={business.logo} />
@@ -45,7 +45,7 @@ function Footer({ data }: { data: PublicData }) {
   );
 }
 
-export function CustomerShell({ children, wide }: { children: (data: PublicData) => React.ReactNode; wide?: boolean }) {
+export function CustomerShell({ children, wide, fill }: { children: (data: PublicData) => React.ReactNode; wide?: boolean; fill?: boolean }) {
   const t = useTranslations("shell");
   const { data, error } = useGet<PublicData>("public");
   return (
@@ -64,13 +64,22 @@ export function CustomerShell({ children, wide }: { children: (data: PublicData)
           </Toolbar>
         </Box>
       </AppBar>
-      <Box component="main" sx={{ ...gutter, py: 5, flex: 1 }}>
+      <Box
+        component="main"
+        sx={fill ? { flex: 1, width: "100%" } : { ...gutter, py: 5, flex: 1 }}
+      >
         {/* Forms and bookings stay a readable width; the booking page itself uses the full width. */}
-        <Box sx={{ maxWidth: wide ? "none" : 720, mx: "auto" }}>
+        <Box
+          sx={{
+            maxWidth: wide ? "none" : 720,
+            mx: "auto",
+            ...(fill ? { width: "100%" } : {}),
+          }}
+        >
           {data ? children(data) : <Loading error={error} />}
         </Box>
       </Box>
-      {data && <Footer data={data} />}
+      {data && <Footer data={data} flush={fill} />}
     </Box>
   );
 }
