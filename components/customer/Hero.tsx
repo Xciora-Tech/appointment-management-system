@@ -3,43 +3,50 @@ import { cdn } from "@/lib/cloudinary";
 import { useTranslations } from "next-intl";
 import { Fragment } from "react";
 import { Box, Button, Chip, Stack, Typography } from "@mui/material";
-import ArrowIcon from "@mui/icons-material/ArrowDownward";
+import ArrowIcon from "@mui/icons-material/ArrowForward";
 import BasketIcon from "@mui/icons-material/ShoppingBasketOutlined";
 import TimeIcon from "@mui/icons-material/ScheduleOutlined";
 import SparkleIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import { HeroArt } from "@/components/art/Illustrations";
 import { useLocalized } from "@/components/common/i18n";
-import { rise, RADIUS, typeStyles } from "@/components/common/theme";
+import { BRAND_GRADIENT, rise, RADIUS, typeStyles } from "@/components/common/theme";
 import type { Business } from "@/lib/salon-template";
-
-const blob = (top: string, left: string, color: string, delay: string) => (
-  <Box aria-hidden sx={{ position: "absolute", top, left, width: 220, height: 220, borderRadius: "50%", bgcolor: color, filter: "blur(50px)", opacity: 0.45, animation: "drift 11s ease-in-out infinite", animationDelay: delay }} />
-);
 
 export function Hero({ business, onStart }: { business: Business; onStart: () => void }) {
   const t = useTranslations("home");
   const local = useLocalized();
   return (
     <>
-      {blob("-80px", "-60px", "#ff9a8b", "0s")}
-      {blob("60%", "55%", "#ffd98a", "-4s")}
-      <Box sx={{ position: "relative", display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1.15fr 1fr" }, gap: 2, alignItems: "center", p: { xs: 4, sm: 6 }, backgroundColor: "#E6CBD3", borderRadius: RADIUS.section, overflow: "hidden", boxShadow: "0 4px 30px rgba(0, 0, 0, 0.1)", backdropFilter: "blur(10.5px)", WebkitBackdropFilter: "blur(10.5px)", border: "1px solid rgba(230, 203, 211, 0.6)" }}>
-        <Stack spacing={2} sx={{ alignItems: "flex-start" }}>
-          <Chip label={t("badge")} size="small" icon={<Box className="pulse" component="span" sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: "#7dffb0" }} />}
-            sx={{ ...typeStyles.button, bgcolor: "rgba(255,255,255,.35)", color: "primary.dark", backdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,.45)", boxShadow: "0 4px 12px rgba(0,0,0,.08)", "& .MuiChip-icon": { ml: 1 } }} />
-          <Typography variant="h3" component="h1" sx={{ ...typeStyles.display, color: "primary.dark" }}>
+      <Box sx={{ position: "relative", display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.05fr .95fr" }, gap: { xs: 3, md: 5 }, alignItems: "center", minHeight: { md: 470 }, p: { xs: 3, sm: 5, md: 7 }, background: "radial-gradient(ellipse at 82% 18%,rgba(255,255,255,.78) 0%,rgba(255,255,255,0) 35%), radial-gradient(ellipse at 8% 92%,rgba(174,33,104,.12) 0%,rgba(174,33,104,0) 38%), radial-gradient(ellipse at 98% 82%,rgba(244,160,122,.23) 0%,rgba(244,160,122,0) 34%), linear-gradient(120deg,#f4e6e8 0%,#ead0d8 48%,#f7e4dc 100%)", borderRadius: RADIUS.section, overflow: "hidden", boxShadow: "0 18px 50px rgba(65,1,49,.12)", border: "1px solid rgba(230,203,211,.75)" }}>
+        <Box aria-hidden sx={{ position: "absolute", width: { xs: 250, md: 380 }, height: { xs: 250, md: 380 }, borderRadius: "50%", border: "1px solid rgba(139,34,82,.10)", right: { xs: -120, md: "34%" }, top: { xs: -135, md: -210 } }} />
+        <Box aria-hidden sx={{ position: "absolute", width: { xs: 190, md: 290 }, height: { xs: 190, md: 290 }, borderRadius: "50%", border: "1px solid rgba(255,255,255,.52)", right: { xs: -90, md: "37%" }, top: { xs: -105, md: -165 } }} />
+        <Box aria-hidden sx={{ position: "absolute", width: 180, height: 180, borderRadius: "50%", background: "rgba(255,255,255,.24)", filter: "blur(1px)", right: { xs: "-8%", md: "4%" }, bottom: { xs: "28%", md: "-18%" } }} />
+        <Stack spacing={2.25} sx={{ alignItems: "flex-start", position: "relative", zIndex: 1, maxWidth: 560, py: { xs: 1, md: 2 } }}>
+          <Chip label={t("badge")} size="small" icon={<Box className="pulse" component="span" sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: "#2e8b57" }} />}
+            sx={{ ...typeStyles.button, bgcolor: "rgba(255,255,255,.68)", color: "primary.dark", border: "1px solid rgba(139,34,82,.12)", "& .MuiChip-icon": { ml: 1 } }} />
+          <Typography variant="h3" component="h1" sx={{ ...typeStyles.display, color: "#410131", fontSize: "clamp(2.4rem, 1.8rem + 3vw, 3.8rem)", lineHeight: 1.08 }}>
             {t("title")} <Box component="span" sx={{ color: "#AE2168", display: "block", fontStyle: "italic" }}>{t("titleAccent")}</Box>
           </Typography>
-          <Typography sx={{ ...typeStyles.body, opacity: 0.9 }}>{local(business.tagline, business.taglineBn) || t("tagline")}</Typography>
-          <Button size="large" onClick={onStart} endIcon={<ArrowIcon />} sx={{ ...typeStyles.button, bgcolor: "primary.dark", color: "#fff", px: 3.5, "&:hover": { bgcolor: "#5b1140", transform: "translateY(-2px)", boxShadow: "0 10px 24px rgba(0,0,0,.25)" } }}>
-            {t("cta")}
-          </Button>
+          <Typography sx={{ ...typeStyles.body, color: "#5f4652", maxWidth: 430 }}>{local(business.tagline, business.taglineBn) || t("tagline")}</Typography>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { xs: "stretch", sm: "center" }, pt: .5 }}>
+            <Button size="large" onClick={onStart} endIcon={<ArrowIcon />} sx={{ ...typeStyles.button, background: BRAND_GRADIENT, color: "#fff", px: 3.5, py: 1.4, borderRadius: 99, boxShadow: "0 10px 24px rgba(91,17,64,.24)", transition: "transform .18s ease, box-shadow .18s ease", "&:hover": { background: BRAND_GRADIENT, transform: "translateY(-2px)", boxShadow: "0 14px 30px rgba(91,17,64,.3)" } }}>
+              {t("cta")}
+            </Button>
+            <Typography sx={{ ...typeStyles.small, color: "#735c68" }}>{business.name}</Typography>
+          </Stack>
         </Stack>
-        {business.coverImage ? (
-          <Box component="img" src={cdn(business.coverImage, { w: 640 })} alt={business.name} sx={{ width: "100%", maxHeight: 300, objectFit: "cover", borderRadius: "160px 160px 20px 20px", border: "6px solid rgba(255,255,255,.3)" }} />
-        ) : (
-          <HeroArt sx={{ width: "100%", maxWidth: 360, justifySelf: "center" }} />
-        )}
+        <Box sx={{ position: "relative", minHeight: { xs: 260, sm: 320, md: 360 }, display: "grid", placeItems: "center" }}>
+          <Box aria-hidden sx={{ position: "absolute", width: { xs: 250, sm: 330 }, height: { xs: 250, sm: 330 }, borderRadius: "50%", background: "linear-gradient(145deg,rgba(255,255,255,.72),rgba(230,203,211,.22))", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.65)" }} />
+          {business.coverImage ? (
+            <Box component="img" src={cdn(business.coverImage, { w: 760 })} alt={business.name} sx={{ position: "relative", zIndex: 1, width: "min(100%, 390px)", height: { xs: 250, sm: 330 }, objectFit: "cover", borderRadius: { xs: "48% 48% 22px 22px", sm: "48% 48% 28px 28px" }, border: "7px solid rgba(255,255,255,.74)", boxShadow: "0 20px 44px rgba(65,1,49,.2)" }} />
+          ) : (
+            <HeroArt sx={{ position: "relative", zIndex: 1, width: "100%", maxWidth: 410, filter: "drop-shadow(0 16px 20px rgba(65,1,49,.12))" }} />
+          )}
+          <Box sx={{ position: "absolute", zIndex: 2, left: { xs: 0, sm: -8 }, bottom: { xs: 4, sm: 24 }, px: 2, py: 1.25, borderRadius: 3, bgcolor: "rgba(255,255,255,.92)", boxShadow: "0 12px 30px rgba(65,1,49,.12)", backdropFilter: "blur(12px)" }}>
+            <Typography sx={{ ...typeStyles.small, fontWeight: 700, color: "#410131" }}>{t("badge")}</Typography>
+            <Typography variant="caption" color="text.secondary">{t("tagline")}</Typography>
+          </Box>
+        </Box>
       </Box>
     </>
   );
