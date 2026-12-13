@@ -23,24 +23,24 @@ export function Invoice({ a, business }: { a: AppointmentView; business: Busines
     window.open(`https://wa.me/${a.phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
   return (
-    <Stack spacing={2} sx={rise(1)}>
-      <Stack direction="row" useFlexGap className="no-print" sx={{ gap: 1, flexWrap: "wrap" }}>
+    <Stack spacing={2} sx={{ ...rise(1), maxWidth: 720, mx: "auto" }}>
+      <Stack direction="row" useFlexGap className="no-print" sx={{ gap: 1, flexWrap: "wrap", justifyContent: "flex-end" }}>
         <PrintButton variant="contained" title={`${a.code}`} />
-        <Button variant="outlined" color="success" startIcon={<WhatsAppIcon />} onClick={share}>{t("share")}</Button>
+        <Button variant="outlined" color="success" startIcon={<WhatsAppIcon />} onClick={share} sx={{ borderRadius: 99 }}>{t("share")}</Button>
       </Stack>
-      <Card sx={{ overflow: "hidden" }}>
-        <Box sx={{ height: 8, background: BRAND_GRADIENT, printColorAdjust: "exact" }} />
-        <CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+      <Card sx={{ overflow: "hidden", border: "1px solid", borderColor: "rgba(139,34,82,.12)", borderRadius: { xs: 4, sm: 5 }, boxShadow: "0 14px 40px rgba(65,1,49,.07)" }}>
+        <Box sx={{ height: 4, background: BRAND_GRADIENT, printColorAdjust: "exact" }} />
+        <CardContent sx={{ p: { xs: 2.5, sm: 4 } }}>
           <Stack direction="row" useFlexGap sx={{ justifyContent: "space-between", alignItems: "center", gap: 2, flexWrap: "wrap" }}>
             <Brand name={business.name} logo={business.logo} size={44} subtitle={[business.address, business.phone].filter(Boolean).join(" · ")} />
             <StatusChip status={a.status} />
           </Stack>
-          <Divider sx={{ my: 2 }} />
+          <Divider sx={{ my: 2.25 }} />
           <Row label={t("title")} value={a.code} />
           <Row label={t("client")} value={`${a.customerName} (${a.phone})`} />
           <Row label={t("appointment")} value={f.dateTime(a.startAt)} />
           <Row label={c("stylist")} value={a.stylistName} />
-          <Divider sx={{ my: 2 }} />
+          <Divider sx={{ my: 2.25 }} />
           {a.lines.map((l) => <Row key={l.serviceId} label={local(l.name, l.nameBn)} value={money(l.price)} />)}
           <Divider sx={{ my: 1.5, borderStyle: "dashed" }} />
           <Row label={t("subtotal")} value={money(a.totals.subtotal)} />
@@ -53,7 +53,7 @@ export function Invoice({ a, business }: { a: AppointmentView; business: Busines
               label={[t(p.kind === "payment" ? "paidLine" : p.status === "due" ? "refundDue" : "refunded"), p.method && method(p.method as "cash"), p.trxId].filter(Boolean).join(" · ")}
               value={`${p.kind === "refund" ? "-" : ""}${money(p.amount)}`} />
           ))}
-          <Box sx={{ mt: 1.5, px: 1.5, py: 1, borderRadius: 3, bgcolor: "rgba(139,34,82,.07)", printColorAdjust: "exact" }}>
+          <Box sx={{ mt: 1.5, px: 1.75, py: 1.1, borderRadius: 99, bgcolor: "rgba(139,34,82,.065)", printColorAdjust: "exact" }}>
             <Row strong label={c("balance")} value={money(a.totals.balance)} />
           </Box>
           {a.status === "cancelled" ? (
