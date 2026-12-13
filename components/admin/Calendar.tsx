@@ -51,7 +51,7 @@ export function Calendar() {
   const local = useLocalized();
   const { can, me } = useAdmin();
   const mine = me.stylist?.id ?? "";
-  const [view, setView] = useState<"day" | "week">("day");
+  const [view, setView] = useState<"day" | "week">("week");
   const [date, setDate] = useState(() => toLocal(new Date()).date);
   const [stylist, setStylist] = useState(mine);
   const [dialog, setDialog] = useState<"book" | "block" | null>(null);
@@ -73,10 +73,10 @@ export function Calendar() {
       ...appts.data!.filter((a) => a.stylistId === s.id && a.status !== "cancelled" && toLocal(new Date(a.startAt)).date === day).map((a) => ({
         at: a.startAt,
         node: (
-          <Paper key={a.id} variant="outlined" component={Link} href={`/admin/appointments/${a.id}`} sx={{ p: 1, display: "block", textDecoration: "none", color: "inherit", borderLeft: 5, borderLeftColor: STATUS_STYLE[a.status].hex, borderRadius: 3, ...hoverLift }}>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>{fmt.time(a.startAt)} – {fmt.time(a.endAt)}</Typography>
-            <Typography variant="body2">{a.customerName}</Typography>
-            <Typography variant="caption" color="text.secondary" component="div">{a.lines.map((l) => local(l.name, l.nameBn)).join(", ")}</Typography>
+          <Paper key={a.id} variant="outlined" component={Link} href={`/admin/appointments/${a.id}`} sx={{ p: 1.25, display: "block", textDecoration: "none", color: "inherit", borderLeft: 3, borderLeftColor: STATUS_STYLE[a.status].hex, borderRadius: 1.5, bgcolor: "rgba(255,255,255,.78)", boxShadow: "none", ...hoverLift }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: "primary.main", fontVariantNumeric: "tabular-nums" }}>{fmt.time(a.startAt)} – {fmt.time(a.endAt)}</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 700, mt: .25 }}>{a.customerName}</Typography>
+            <Typography variant="caption" color="text.secondary" component="div" sx={{ mb: .75 }}>{a.lines.map((l) => local(l.name, l.nameBn)).join(", ")}</Typography>
             <StatusChip status={a.status} />
           </Paper>
         ),
@@ -84,64 +84,105 @@ export function Calendar() {
       ...(blocks.data ?? []).filter((b) => b.stylistId === s.id && toLocal(new Date(b.startAt)).date === day).map((b) => ({
         at: b.startAt,
         node: (
-          <Paper key={b.id} variant="outlined" sx={{ p: 1, borderRadius: 3, background: "repeating-linear-gradient(45deg,#f4ecef,#f4ecef 8px,#fbf6f8 8px,#fbf6f8 16px)" }}>
-            <Typography variant="body2" sx={{ fontWeight: 700 }}>{fmt.time(b.startAt)} – {fmt.time(b.endAt)}</Typography>
-            <Typography variant="body2">{t("blocked", { reason: b.reason })}</Typography>
+          <Paper key={b.id} variant="outlined" sx={{ p: 1.25, borderRadius: 1.5, bgcolor: "rgba(139,34,82,.035)", borderColor: "rgba(139,34,82,.12)", boxShadow: "none" }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary", fontVariantNumeric: "tabular-nums" }}>{fmt.time(b.startAt)} – {fmt.time(b.endAt)}</Typography>
+            <Typography variant="body2" sx={{ mt: .25 }}>{t("blocked", { reason: b.reason })}</Typography>
             {(can("appointments.edit") || mine) && <Button size="small" className="no-print" onClick={() => act(() => send(`admin/blocks?id=${b.id}`, undefined, "DELETE"), t("unblocked"))}>{c("remove")}</Button>}
           </Paper>
         ),
       })),
     ].sort((a, b) => a.at.localeCompare(b.at));
-    return items.length ? items.map((i) => i.node) : <Typography variant="caption" color="text.secondary" sx={{ p: 1, textAlign: "center", border: "1px dashed", borderColor: "divider", borderRadius: 3 }}>{t("free")}</Typography>;
+    return items.length ? items.map((i) => i.node) : <Typography variant="caption" color="text.secondary" sx={{ p: 1.25, textAlign: "center", border: "1px dashed rgba(139,34,82,.18)", borderRadius: 1.5, bgcolor: "rgba(255,255,255,.35)" }}>{t("free")}</Typography>;
   };
 
   return (
-    <>
+    <Stack spacing={2.5}>
       <PrintHeader subtitle={view === "day" ? fmt.day(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : `${fmt.day(from)} → ${fmt.day(to)}`} />
-      <PageTitle title={mine ? nav("schedule") : nav("calendar")} icon={<CalendarIcon />}>
+      <PageTitle className="no-print" eyebrow={view === "day" ? fmt.day(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : `${fmt.day(from)} → ${fmt.day(to)}`} title={mine ? nav("schedule") : nav("calendar")} subtitle={`${fmt.number(appts.data.length)} · ${nav("appointments")}`} icon={<CalendarIcon />}>
         <PrintButton title={`${nav("calendar")} ${from}`} />
         {can("appointments.create") && !mine && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setDialog("book")}>{t("newBooking")}</Button>}
         {(can("appointments.create") || mine) && <Button variant="outlined" startIcon={<BlockIcon />} onClick={() => setDialog("block")}>{t("block")}</Button>}
       </PageTitle>
-      <Box className="no-print" sx={{ display: "flex", gap: 1, flexWrap: "wrap", mb: 2, alignItems: "center" }}>
-        <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => v && setView(v)}>
-          <ToggleButton value="day">{t("day")}</ToggleButton>
-          <ToggleButton value="week">{t("week")}</ToggleButton>
-        </ToggleButtonGroup>
-        <Button onClick={() => setDate(addDays(date, view === "day" ? -1 : -7))} startIcon={<PrevIcon />}>{t("prev")}</Button>
-        <TextField type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} sx={{ width: 170 }} />
-        <Button onClick={() => setDate(addDays(date, view === "day" ? 1 : 7))} endIcon={<NextIcon />}>{t("next")}</Button>
-        {!mine && (
-          <TextField select label={c("stylist")} value={stylist} onChange={(e) => setStylist(e.target.value)} sx={{ width: 170 }}>
-            <MenuItem value="">{t("allStylists")}</MenuItem>
-            {shop.data.stylists.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
-          </TextField>
-        )}
-      </Box>
-      <Box sx={{ overflowX: "auto" }}>
-        <Box sx={{ display: "grid", gap: 1, gridAutoFlow: "column", gridAutoColumns: view === "day" ? "minmax(220px, 1fr)" : "minmax(180px, 1fr)" }}>
+      <Paper className="no-print" variant="outlined" sx={{ p: { xs: 1.25, sm: 1.5 }, borderRadius: 2, bgcolor: "rgba(255,255,255,.58)", borderColor: "rgba(139,34,82,.09)", boxShadow: "none" }}>
+        <Stack direction={{ xs: "column", md: "row" }} sx={{ gap: 1, alignItems: { xs: "stretch", md: "center" } }}>
+          <ToggleButtonGroup size="small" exclusive value={view} onChange={(_, v) => v && setView(v)} sx={{ alignSelf: { xs: "flex-start", md: "auto" } }}>
+            <ToggleButton value="day">{t("day")}</ToggleButton>
+            <ToggleButton value="week">{t("week")}</ToggleButton>
+          </ToggleButtonGroup>
+          <Stack direction="row" sx={{ alignItems: "center", gap: .5 }}>
+            <Button aria-label={t("prev")} onClick={() => setDate(addDays(date, view === "day" ? -1 : -7))} sx={{ minWidth: 40, px: 1 }}><PrevIcon /></Button>
+            <TextField type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} size="small" sx={{ width: 170 }} />
+            <Button aria-label={t("next")} onClick={() => setDate(addDays(date, view === "day" ? 1 : 7))} sx={{ minWidth: 40, px: 1 }}><NextIcon /></Button>
+          </Stack>
+          {!mine && (
+            <TextField select size="small" label={c("stylist")} value={stylist} onChange={(e) => setStylist(e.target.value)} sx={{ width: { xs: "100%", md: 200 }, ml: { md: "auto" } }}>
+              <MenuItem value="">{t("allStylists")}</MenuItem>
+              {shop.data.stylists.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
+            </TextField>
+          )}
+        </Stack>
+      </Paper>
+      <Box sx={{ overflowX: "auto", pb: .5 }}>
+        <Box sx={{ display: "grid", gap: 1.25, gridAutoFlow: "column", gridAutoColumns: view === "day" ? "minmax(240px, 1fr)" : "minmax(230px, 1fr)" }}>
           {view === "day"
             ? stylists.map((s) => (
                 <Box key={s.id} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                  <Stack direction="row" sx={{ gap: 1, alignItems: "center", p: 1, borderRadius: 3, bgcolor: "#fff", border: 1, borderColor: "divider" }}><PersonAvatar name={s.name} src={s.avatar} size={32} /><Typography sx={{ fontWeight: 700 }}>{s.name}</Typography></Stack>
+                  <Stack direction="row" sx={{ gap: 1, alignItems: "center", p: 1.25, borderRadius: 1.5, bgcolor: "rgba(255,255,255,.72)", border: 1, borderColor: "rgba(139,34,82,.08)" }}><PersonAvatar name={s.name} src={s.avatar} size={32} /><Typography sx={{ fontWeight: 700 }}>{s.name}</Typography></Stack>
                   {cell(s, date)}
                 </Box>
               ))
-            : days.map((d) => (
-                <Box key={d} sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-                  <Typography sx={{ fontWeight: 700 }}>{fmt.day(d, { weekday: "short", day: "numeric", month: "short" })}</Typography>
-                  {stylists.map((s) => (
-                    <Box key={s.id} sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
-                      <Typography variant="caption" color="primary">{s.name}</Typography>
-                      {cell(s, d)}
-                    </Box>
-                  ))}
-                </Box>
-              ))}
+            : days.map((d) => {
+                const appointments = appts.data!.filter((a) => a.status !== "cancelled" && toLocal(new Date(a.startAt)).date === d && stylists.some((s) => s.id === a.stylistId));
+                const dayBlocks = (blocks.data ?? []).filter((b) => toLocal(new Date(b.startAt)).date === d && stylists.some((s) => s.id === b.stylistId));
+                const entries = [
+                  ...appointments.map((item) => ({ kind: "appointment" as const, at: item.startAt, item })),
+                  ...dayBlocks.map((item) => ({ kind: "block" as const, at: item.startAt, item })),
+                ].sort((a, b) => a.at.localeCompare(b.at));
+                return (
+                  <Box key={d} sx={{ display: "flex", flexDirection: "column", alignSelf: "stretch", gap: 1, p: 1, borderRadius: 1.5, bgcolor: "rgba(255,255,255,.35)", border: "1px solid rgba(139,34,82,.07)" }}>
+                    <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", px: .5, py: .75, borderBottom: "1px solid rgba(139,34,82,.1)" }}>
+                      <Typography sx={{ fontWeight: 700, color: "#410131" }}>{fmt.day(d, { weekday: "short", day: "numeric", month: "short" })}</Typography>
+                      <Typography variant="caption" color="text.secondary">{fmt.number(appointments.length)}</Typography>
+                    </Stack>
+                    {entries.length ? entries.map((entry) => {
+                      if (entry.kind === "appointment") {
+                        const a = entry.item;
+                        const assigned = shop.data!.stylists.find((s) => s.id === a.stylistId);
+                        return (
+                          <Paper key={a.id} variant="outlined" component={Link} href={`/admin/appointments/${a.id}`} sx={{ p: 1.25, display: "block", textDecoration: "none", color: "inherit", borderLeft: 3, borderLeftColor: STATUS_STYLE[a.status].hex, borderRadius: 1.5, bgcolor: "rgba(255,255,255,.82)", boxShadow: "none", ...hoverLift }}>
+                            <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", gap: .5 }}>
+                              <Typography variant="caption" sx={{ fontWeight: 700, color: "primary.main", fontVariantNumeric: "tabular-nums" }}>{fmt.time(a.startAt)} – {fmt.time(a.endAt)}</Typography>
+                              <Typography variant="caption" sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>{fmt.money(a.totals.total)}</Typography>
+                            </Stack>
+                            <Typography variant="body2" sx={{ fontWeight: 700, mt: .75 }}>{a.customerName}</Typography>
+                            <Typography variant="caption" color="text.secondary" component="div" sx={{ mb: 1 }}>{a.lines.map((l) => local(l.name, l.nameBn)).join(", ")}</Typography>
+                            <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: .5 }}>
+                              {assigned ? <Stack direction="row" sx={{ alignItems: "center", gap: .5, minWidth: 0 }}><PersonAvatar name={assigned.name} src={assigned.avatar} size={22} /><Typography variant="caption" color="text.secondary" noWrap>{assigned.name}</Typography></Stack> : <Box />}
+                              <StatusChip status={a.status} />
+                            </Stack>
+                          </Paper>
+                        );
+                      }
+                      const b = entry.item;
+                      const assigned = shop.data!.stylists.find((s) => s.id === b.stylistId);
+                      return (
+                        <Paper key={b.id} variant="outlined" sx={{ p: 1.25, borderRadius: 1.5, bgcolor: "rgba(139,34,82,.035)", borderColor: "rgba(139,34,82,.12)", boxShadow: "none" }}>
+                          <Typography variant="caption" sx={{ fontWeight: 700, color: "text.secondary", fontVariantNumeric: "tabular-nums" }}>{fmt.time(b.startAt)} – {fmt.time(b.endAt)}</Typography>
+                          <Typography variant="body2" sx={{ mt: .5, mb: .75 }}>{t("blocked", { reason: b.reason })}</Typography>
+                          <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: .5 }}>
+                            {assigned ? <Stack direction="row" sx={{ alignItems: "center", gap: .5, minWidth: 0 }}><PersonAvatar name={assigned.name} src={assigned.avatar} size={22} /><Typography variant="caption" color="text.secondary" noWrap>{assigned.name}</Typography></Stack> : <Box />}
+                            {(can("appointments.edit") || mine) && <Button size="small" className="no-print" onClick={() => act(() => send(`admin/blocks?id=${b.id}`, undefined, "DELETE"), t("unblocked"))}>{c("remove")}</Button>}
+                          </Stack>
+                        </Paper>
+                      );
+                    }) : <Typography variant="caption" color="text.secondary" sx={{ p: 1.25, textAlign: "center", border: "1px dashed rgba(139,34,82,.18)", borderRadius: 1.5, bgcolor: "rgba(255,255,255,.35)" }}>{t("free")}</Typography>}
+                  </Box>
+                );
+              })}
         </Box>
       </Box>
       {dialog === "book" && <NewBooking initial={{ date, stylistId: stylist || "any" }} onClose={() => setDialog(null)} />}
       {dialog === "block" && <BlockDialog stylists={stylists} date={date} onClose={() => setDialog(null)} />}
-    </>
+    </Stack>
   );
 }

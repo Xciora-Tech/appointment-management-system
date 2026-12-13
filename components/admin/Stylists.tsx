@@ -3,11 +3,11 @@ import { useTranslations } from "next-intl";
 import { useFormat } from "@/components/common/i18n";
 import { ImageUpload } from "@/components/common/ImageUpload";
 import { PersonAvatar } from "@/components/art/Illustrations";
-import { hoverLift, rise } from "@/components/common/theme";
+import { rise } from "@/components/common/theme";
 import FaceIcon from "@mui/icons-material/Face3";
 import AddIcon from "@mui/icons-material/AddCircle";
 import { useState } from "react";
-import { Box, Button, Card, CardContent, Chip, FormControlLabel, Switch, TextField, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Chip, Divider, FormControlLabel, Stack, Switch, TextField, Typography } from "@mui/material";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { ServiceChecklist, type Catalog } from "@/components/admin/NewBooking";
 import { FormDialog, Loading, PageTitle, useAction } from "@/components/common/ui";
@@ -84,25 +84,28 @@ export function Stylists() {
   return (
     <>
       <PageTitle title={nav("stylists")} icon={<FaceIcon />}>{can("stylists.create") && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setEditing({})}>{t("new")}</Button>}</PageTitle>
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr 1fr 1fr" }, gap: 1.5 }}>
+      <Card sx={{ bgcolor: "rgba(255,255,255,.54)", boxShadow: "none", overflow: "hidden", ...rise() }}>
         {data.stylists.map((s, i) => (
-          <Card key={s.id} sx={{ textAlign: "center", ...rise(i), ...hoverLift }}>
-            <CardContent sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "center" }}>
-              <PersonAvatar name={s.name} src={s.avatar} size={72} />
-              <Box sx={{ flex: 1 }}>
-                <Typography variant="h6" component="div">{s.name} {!s.active && <Chip size="small" label={t("inactive")} />}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {t("summary", { count: s.serviceIds.length, days: s.week.map((d, j) => (d.off ? null : fmt.weekday(j))).filter(Boolean).join(", ") })}
-                </Typography>
-              </Box>
-              {can("stylists.edit") && <Button size="small" onClick={() => setEditing(s)}>{c("edit")}</Button>}
-              {can("stylists.delete") && (
-                <Button size="small" color="error" onClick={() => window.confirm(svc("confirmDelete", { name: s.name })) && void act(() => send(`admin/catalog?kind=stylist&id=${s.id}`, undefined, "DELETE"), c("deleted"))}>{c("delete")}</Button>
-              )}
-            </CardContent>
-          </Card>
+          <Box key={s.id}>
+            <Stack direction={{ xs: "column", sm: "row" }} sx={{ alignItems: { xs: "stretch", sm: "center" }, gap: 1.25, p: { xs: 1.25, sm: 1.5 } }}>
+              <Stack direction="row" sx={{ alignItems: "center", gap: 1.25, minWidth: 0, flex: 1 }}>
+                <PersonAvatar name={s.name} src={s.avatar} size={42} />
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }}>{s.name} {!s.active && <Chip size="small" variant="outlined" label={t("inactive")} />}</Typography>
+                  <Typography variant="caption" color="text.secondary" component="div">
+                    {t("summary", { count: s.serviceIds.length, days: s.week.map((d, j) => (d.off ? null : fmt.weekday(j))).filter(Boolean).join(", ") })}
+                  </Typography>
+                </Box>
+              </Stack>
+              <Stack direction="row" sx={{ justifyContent: "flex-end", gap: .5 }}>
+                {can("stylists.edit") && <Button size="small" onClick={() => setEditing(s)}>{c("edit")}</Button>}
+                {can("stylists.delete") && <Button size="small" color="error" onClick={() => window.confirm(svc("confirmDelete", { name: s.name })) && void act(() => send(`admin/catalog?kind=stylist&id=${s.id}`, undefined, "DELETE"), c("deleted"))}>{c("delete")}</Button>}
+              </Stack>
+            </Stack>
+            {i < data.stylists.length - 1 && <Divider sx={{ borderColor: "rgba(139,34,82,.08)" }} />}
+          </Box>
         ))}
-      </Box>
+      </Card>
       {editing && <StylistDialog stylist={editing} services={data.services} onClose={() => setEditing(null)} />}
     </>
   );

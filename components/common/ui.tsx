@@ -50,20 +50,21 @@ export function EmptyState({ text, children }: { text: string; children?: React.
   );
 }
 
-export function PageTitle({ title, subtitle, icon, children }: { title: string; subtitle?: string; icon?: React.ReactNode; children?: React.ReactNode }) {
+export function PageTitle({ title, subtitle, eyebrow, icon, illustration, children, className }: { title: string; subtitle?: string; eyebrow?: string; icon?: React.ReactNode; illustration?: React.ReactNode; children?: React.ReactNode; className?: string }) {
   return (
-    <Stack direction="row" useFlexGap sx={{ flexWrap: "wrap", gap: 1.5, alignItems: "center", justifyContent: "space-between", mb: 2.5, ...rise() }}>
-      <Stack direction="row" sx={{ alignItems: "center", gap: 1.5, minWidth: 0 }}>
-        {icon && (
-          <Box className="no-print" sx={{ width: 46, height: 46, borderRadius: 3.5, display: "grid", placeItems: "center", color: "primary.main", bgcolor: "rgba(139,34,82,.09)" }}>{icon}</Box>
-        )}
-        <Box>
-          <Typography variant="h5" component="h1">{title}</Typography>
-          {subtitle && <Typography variant="body2" color="text.secondary">{subtitle}</Typography>}
-        </Box>
-      </Stack>
-      <Stack direction="row" useFlexGap className="no-print" sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}>{children}</Stack>
-    </Stack>
+    <Box className={className} sx={{ position: "relative", overflow: "hidden", display: "flex", flexDirection: { xs: "column", sm: "row" }, flexWrap: "wrap", gap: { xs: 1.5, sm: 2 }, alignItems: { xs: "stretch", sm: "center" }, justifyContent: "space-between", mb: 2.5, px: { xs: 2.5, sm: 3.5 }, py: { xs: 2.25, sm: 2.75 }, border: "1px solid rgba(139,34,82,.12)", borderRadius: 3, background: "linear-gradient(120deg,rgba(255,255,255,.92),rgba(248,232,238,.78) 58%,rgba(244,160,122,.24))", backdropFilter: "blur(18px)", boxShadow: "0 14px 36px rgba(65,1,49,.065)", minHeight: { sm: 126 }, ...rise() }}>
+      <Box aria-hidden sx={{ position: "absolute", width: 260, height: 260, right: { xs: -100, sm: 120 }, top: -178, borderRadius: "50%", border: "1px solid rgba(139,34,82,.09)", pointerEvents: "none" }} />
+      <Box sx={{ flex: 1, minWidth: 0, position: "relative" }}>
+        {eyebrow && <Typography sx={{ fontSize: ".72rem", letterSpacing: ".16em", textTransform: "uppercase", fontWeight: 700, color: "primary.main", mb: .5 }}>{eyebrow}</Typography>}
+        <Typography variant="h4" component="h1" sx={{ color: "#410131", fontSize: { xs: "1.5rem", sm: "2rem" }, lineHeight: 1.2 }}>{title}</Typography>
+        {subtitle && <Typography color="text.secondary" sx={{ mt: .25 }}>{subtitle}</Typography>}
+      </Box>
+      {(children || icon || illustration) && <Stack direction="row" useFlexGap className="no-print" sx={{ position: "relative", flexWrap: "wrap", gap: 1, alignItems: "center", justifyContent: { xs: "flex-start", sm: "flex-end" }, pl: { sm: 1 } }}>
+        {children}
+        {illustration}
+        {!illustration && icon && <Box sx={{ width: 52, height: 52, display: { xs: "none", sm: "grid" }, placeItems: "center", flex: "none", color: "primary.main", bgcolor: "rgba(139,34,82,.08)", borderRadius: 2, "& svg": { fontSize: 25 } }}>{icon}</Box>}
+      </Stack>}
+    </Box>
   );
 }
 
