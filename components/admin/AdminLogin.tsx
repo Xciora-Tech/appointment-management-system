@@ -52,22 +52,29 @@ export function AdminLogin() {
   };
 
   return (
-    <Box sx={{ minHeight: "100dvh", display: "grid", gridTemplateColumns: { md: "1.1fr 1fr" } }}>
-      <Stack sx={{ display: { xs: "none", md: "flex" }, background: BRAND_GRADIENT, color: "#fff", alignItems: "center", justifyContent: "center", p: 5, gap: 2, textAlign: "center" }}>
-        <HeroArt sx={{ width: "100%", maxWidth: 420 }} />
-        <Typography variant="h4" component="p">{t("subtitle")}</Typography>
-        <Stack direction="row" useFlexGap sx={{ gap: 1, flexWrap: "wrap", justifyContent: "center" }}>
-          {(["point1", "point2", "point3"] as const).map((k, i) => <Chip key={k} label={t(k)} sx={{ bgcolor: "rgba(255,255,255,.16)", color: "#fff", ...rise(i + 2) }} />)}
+    <Box sx={{ position: "relative", overflow: "hidden", isolation: "isolate", minHeight: "100dvh", display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, background: "#fefbf6" }}>
+      <BackgroundShapes />
+      <Stack sx={{ display: { xs: "none", md: "flex" }, p: { md: 2.5, lg: 4 } }}>
+        <Stack sx={{ flex: 1, position: "relative", overflow: "hidden", borderRadius: 7, background: BRAND_GRADIENT, color: "#fff", alignItems: "center", justifyContent: "center", p: { md: 4, lg: 6 }, gap: 2.5, textAlign: "center", boxShadow: "0 20px 55px rgba(65,1,49,.16)" }}>
+          <Box aria-hidden sx={{ position: "absolute", width: 420, height: 420, borderRadius: "50%", border: "1px solid rgba(255,255,255,.14)", top: -230, right: -160 }} />
+          <HeroArt sx={{ width: "100%", maxWidth: 390, position: "relative", filter: "drop-shadow(0 14px 24px rgba(40,0,30,.16))" }} />
+          <Stack spacing={1} sx={{ maxWidth: 440, position: "relative" }}>
+            <Typography sx={{ fontSize: ".72rem", letterSpacing: ".2em", textTransform: "uppercase", opacity: .78 }}>{t("eyebrow")}</Typography>
+            <Typography variant="h4" component="p" sx={{ fontWeight: 700 }}>{t("subtitle")}</Typography>
+          </Stack>
+          <Stack direction="row" useFlexGap sx={{ gap: 1, flexWrap: "wrap", justifyContent: "center", position: "relative" }}>
+            {(["point1", "point2", "point3"] as const).map((k, i) => <Chip key={k} label={t(k)} sx={{ bgcolor: "rgba(255,255,255,.14)", color: "#fff", border: "1px solid rgba(255,255,255,.2)", ...rise(i + 2) }} />)}
+          </Stack>
         </Stack>
       </Stack>
-      <Stack sx={{ alignItems: "center", justifyContent: "center", p: 2, gap: 2 }}>
-        <Card sx={{ width: "100%", maxWidth: 400, ...rise(1) }}>
-          <CardContent sx={{ p: 3 }}>
+      <Stack sx={{ alignItems: "center", justifyContent: "center", p: { xs: 2.5, sm: 4, md: 6 }, gap: 2 }}>
+        <Card sx={{ width: "100%", maxWidth: 430, borderRadius: 5, border: "1px solid rgba(139,34,82,.12)", boxShadow: "0 18px 50px rgba(65,1,49,.08)", bgcolor: "rgba(255,255,255,.94)", ...rise(1) }}>
+          <CardContent sx={{ p: { xs: 3, sm: 4 }, "&:last-child": { pb: { xs: 3, sm: 4 } } }}>
             <Stack component="form" spacing={2} onSubmit={submit}>
               <Stack sx={{ alignItems: "center", gap: 1, textAlign: "center" }}>
-                <LogoMark size={64} />
-                <Typography variant="h5" component="h1">{t("title")}</Typography>
-                <Typography variant="body2" color="text.secondary">{t("subtitle")}</Typography>
+                <LogoMark size={54} />
+                <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>{title}</Typography>
+                <Typography variant="body2" color="text.secondary">{subtitle}</Typography>
               </Stack>
               {setup?.setupRequired && (
                 <Alert severity="info">
@@ -79,17 +86,27 @@ export function AdminLogin() {
                 </Alert>
               )}
               {error && <Alert severity="error">{error}</Alert>}
-              {!step ? (
+
+              {mode === "register" ? (
+                <>
+                  <TextField label={c("name")} required value={name} onChange={(e) => setName(e.target.value)} />
+                  <TextField label={c("email")} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <TextField label={t("password")} type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <Button type="submit" variant="contained" size="large" loading={busy} sx={{ minHeight: 48, borderRadius: 99, background: BRAND_GRADIENT }}>{t("createAccount")}</Button>
+                  <Link component="button" type="button" variant="body2" onClick={() => { setMode("login"); setError(""); }}>{t("haveAccount")}</Link>
+                </>
+              ) : !step ? (
                 <>
                   <TextField label={c("email")} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
                   <TextField label={t("password")} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-                  <Button type="submit" variant="contained" size="large" loading={busy}>{t("continue")}</Button>
+                  <Button type="submit" variant="contained" size="large" loading={busy} sx={{ minHeight: 48, borderRadius: 99, background: BRAND_GRADIENT }}>{t("continue")}</Button>
+                  {canRegister && <Link component="button" type="button" variant="body2" onClick={() => { setMode("register"); setError(""); }}>{t("needAccount")}</Link>}
                 </>
               ) : (
                 <>
                   <Alert severity="info">{t("twofa")}</Alert>
                   <TextField label={t("code")} inputMode="numeric" autoComplete="one-time-code" autoFocus required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
-                  <Button type="submit" variant="contained" size="large" loading={busy}>{t("verify")}</Button>
+                  <Button type="submit" variant="contained" size="large" loading={busy} sx={{ minHeight: 48, borderRadius: 99, background: BRAND_GRADIENT }}>{t("verify")}</Button>
                   <Button onClick={() => { setStep(null); setCode(""); setError(""); }}>{t("restart")}</Button>
                 </>
               )}

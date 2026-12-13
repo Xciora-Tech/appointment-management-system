@@ -6,7 +6,7 @@ import { PersonAvatar } from "@/components/art/Illustrations";
 import { rise } from "@/components/common/theme";
 import TeamIcon from "@mui/icons-material/AdminPanelSettings";
 import { useState } from "react";
-import { Box, Button, Card, CardContent, Checkbox, Chip, MenuItem, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, TextField, Typography } from "@mui/material";
+import { Box, Button, Card, CardContent, Checkbox, Chip, Divider, MenuItem, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, TextField, Typography } from "@mui/material";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { FormDialog, Loading, PageTitle, useAction } from "@/components/common/ui";
 import { useGet, useSend } from "@/redux/hooks";
@@ -15,6 +15,7 @@ import type { AccountView, LoginView, PublicData, RoleView } from "@/types";
 
 function UserDialog({ user, roles, stylists, onClose }: { user: Partial<AccountView>; roles: RoleView[]; stylists: { id: string; name: string }[]; onClose: () => void }) {
   const t = useTranslations("admin.team");
+  const accountText = useTranslations("admin.account");
   const c = useTranslations("common");
   const [send] = useSend();
   const [f, setF] = useState({ name: user.name ?? "", email: user.email ?? "", roleKey: user.roleKey ?? roles.at(-1)?.key ?? "", password: "", avatar: user.avatar ?? "", stylistId: user.stylistId ?? "" });
@@ -100,22 +101,23 @@ export function Team() {
         {tab === "users" && can("users.create") && <Button variant="contained" onClick={() => setUser({})}>{t("newAccount")}</Button>}
         {tab === "roles" && can("roles.create") && <Button variant="contained" onClick={() => setRole({})}>{t("newRole")}</Button>}
       </PageTitle>
-      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2 }}>
+      <Tabs value={tab} onChange={(_, v) => setTab(v)} sx={{ mb: 2, borderBottom: "1px solid rgba(139,34,82,.12)", minHeight: 44, "& .MuiTabs-indicator": { height: 0 }, "& .MuiTab-root": { minHeight: 40, borderRadius: 2, textTransform: "none", fontWeight: 600, mr: .5 }, "& .Mui-selected": { color: "#fff !important", background: "linear-gradient(110deg,#84144f,#ce596d)" } }}>
         <Tab value="users" label={t("accounts")} />
         <Tab value="roles" label={t("roles")} />
         <Tab value="logins" label={t("logins")} />
       </Tabs>
       {tab === "users" && (
-        <Stack spacing={1}>
-          {users.data.accounts.map((u) => (
-            <Card key={u.id} sx={rise()}>
-              <CardContent sx={{ display: "flex", gap: 1.5, alignItems: "flex-start" }}>
+        <Card sx={{ bgcolor: "rgba(255,255,255,.54)", boxShadow: "none", overflow: "hidden", ...rise() }}>
+          {users.data.accounts.map((u, index) => (
+            <Box key={u.id}>
+              <Stack direction={{ xs: "column", sm: "row" }} sx={{ p: { xs: 1.5, sm: 2 }, gap: 1.5, alignItems: { sm: "center" } }}>
                 <PersonAvatar name={u.name} src={u.avatar} size={46} />
-                <Box sx={{ minWidth: 0 }}>
+                <Box sx={{ minWidth: 0, flex: 1 }}>
                 <Typography component="div" sx={{ fontWeight: 700 }}>{u.name} <Chip size="small" label={roleName(u.roleKey)} /> {u.status === "suspended" && <Chip size="small" color="error" label={t("suspended")} />}</Typography>
                 <Typography variant="body2" color="text.secondary">{u.email} · {u.totpEnabled ? t("twofaOn") : t("twofaOff")}{u.id === me.id && ` · ${t("you")}`}</Typography>
                 {u.stylistId && <Chip size="small" variant="outlined" color="primary" sx={{ mt: 0.5 }} label={t("stylistOf", { name: shop.data?.stylists.find((x) => x.id === u.stylistId)?.name ?? "" })} />}
-                <Stack direction="row" useFlexGap sx={{ flexWrap: "wrap" }}>
+                </Box>
+                <Stack direction="row" useFlexGap sx={{ flexWrap: "wrap", justifyContent: { sm: "flex-end" }, flexShrink: 0 }}>
                   {can("users.edit") && <>
                     <Button size="small" onClick={() => setUser(u)}>{c("edit")}</Button>
                     <Button size="small" onClick={() => run(u.status === "active" ? "suspend" : "restore", u, u.status === "active" ? t("suspend") : t("restore"))}>{u.status === "active" ? t("suspend") : t("restore")}</Button>
@@ -124,18 +126,18 @@ export function Team() {
                   </>}
                   {can("users.delete") && <Button size="small" color="error" onClick={() => run("delete", u, c("delete"))}>{c("delete")}</Button>}
                 </Stack>
-                </Box>
-              </CardContent>
-            </Card>
+              </Stack>
+              {index < users.data.accounts.length - 1 && <Divider sx={{ borderColor: "rgba(139,34,82,.08)" }} />}
+            </Box>
           ))}
-          <Typography variant="body2" color="text.secondary">{t("customersNote")}</Typography>
-        </Stack>
+          <Typography variant="caption" color="text.secondary" component="div" sx={{ px: 2, py: 1.25 }}>{t("customersNote")}</Typography>
+        </Card>
       )}
       {tab === "roles" && (
         <Stack spacing={1}>
-          {roles.data.map((r) => (
-            <Card key={r.id}>
-              <CardContent sx={{ py: 1 }}>
+          {roles.data.map((r, i) => (
+            <Card key={r.id} variant="outlined" sx={{ bgcolor: "rgba(255,255,255,.58)", boxShadow: "none", borderColor: "rgba(139,34,82,.1)", ...rise(i) }}>
+              <CardContent sx={{ py: 1.25, "&:last-child": { pb: 1.25 } }}>
                 <Typography sx={{ fontWeight: 700 }}>{r.name}</Typography>
                 <Typography variant="body2" color="text.secondary">{t("summary", { users: f.number(r.users), permissions: f.number(r.permissions.length) })}</Typography>
                 {can("roles.edit") && !r.system && <Button size="small" onClick={() => setRole(r)}>{c("edit")}</Button>}
@@ -149,13 +151,16 @@ export function Team() {
         </Stack>
       )}
       {tab === "logins" && (
-        <Stack spacing={0.5}>
-          {users.data.logins.map((l) => (
-            <Typography key={l.id} variant="body2" color={l.success ? "text.primary" : "error"}>
-              {f.dateTime(l.at)} · {l.audience} · {l.identifier} · {l.detail} · {l.ip}
-            </Typography>
-          ))}
-        </Stack>
+        <Card sx={{ bgcolor: "rgba(255,255,255,.54)", boxShadow: "none", overflow: "hidden" }}>
+          {users.data.logins.map((l, i) => <Box key={l.id}>
+            <Stack direction={{ xs: "column", sm: "row" }} sx={{ alignItems: { sm: "center" }, gap: .5, px: 2, py: 1.25 }}>
+              <Chip size="small" color={l.success ? "success" : "error"} label={l.success ? accountText("ok") : accountText("failed")} sx={{ width: "fit-content" }} />
+              <Typography variant="body2" sx={{ flex: 1 }}>{f.dateTime(l.at)} · {l.audience} · {l.identifier}</Typography>
+              <Typography variant="caption" color="text.secondary">{l.detail} · {l.ip}</Typography>
+            </Stack>
+            {i < users.data.logins.length - 1 && <Divider sx={{ borderColor: "rgba(139,34,82,.08)" }} />}
+          </Box>)}
+        </Card>
       )}
       {user && <UserDialog user={user} roles={roles.data} stylists={shop.data?.stylists ?? []} onClose={() => setUser(null)} />}
       {role && <RoleDialog role={role} onClose={() => setRole(null)} />}
