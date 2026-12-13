@@ -168,7 +168,7 @@ export function MyBookings({ data }: { data: PublicData }) {
     <Box
       component="section"
       sx={{
-        background: BG,
+        background: "transparent",
         display: "flex",
         flexDirection: "column",
         position: "relative",

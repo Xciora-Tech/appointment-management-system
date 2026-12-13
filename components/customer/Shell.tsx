@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AppBar, Box, Button, Stack, Toolbar, Typography } from "@mui/material";
 import EventIcon from "@mui/icons-material/EventAvailable";
@@ -11,6 +12,7 @@ import { Brand } from "@/components/art/Logo";
 import { LanguageSwitcher, useFormat, useLocalized } from "@/components/common/i18n";
 import { BRAND_GRADIENT, gutter, typeStyles } from "@/components/common/theme";
 import { Loading } from "@/components/common/ui";
+import { BackgroundShapes } from "@/components/common/BackgroundShapes";
 import { useGet } from "@/redux/hooks";
 import type { PublicData } from "@/types";
 
@@ -46,10 +48,12 @@ function Footer({ data, flush }: { data: PublicData; flush?: boolean }) {
 }
 
 export function CustomerShell({ children, wide, fill }: { children: (data: PublicData) => React.ReactNode; wide?: boolean; fill?: boolean }) {
+  const pathname = usePathname();
   const t = useTranslations("shell");
   const { data, error } = useGet<PublicData>("public");
   return (
-    <Box sx={{ position: "relative", overflowX: "clip", minHeight: "100dvh", display: "flex", flexDirection: "column", background: "#fefbf6" }}>
+    <Box sx={{ position: "relative", overflow: "hidden", minHeight: "100dvh", display: "flex", flexDirection: "column", background: "#fefbf6", isolation: "isolate" }}>
+      {pathname !== "/" && <BackgroundShapes />}
       <AppBar position="sticky" color="inherit" elevation={0} className="no-print" sx={{ bgcolor: "rgba(255,255,255,.82)", backdropFilter: "blur(14px)", borderBottom: 1, borderColor: "divider" }}>
         <Box sx={gutter}>
           <Toolbar disableGutters sx={{ gap: 0.5 }}>

@@ -114,8 +114,8 @@ export function SignIn({ googleEnabled }: { googleEnabled: boolean }) {
   };
 
   return (
-    <Box sx={{ ...gutter, display: "flex", flexDirection: "column", background: "#fefbf6" }}>
-        <Box sx={{ maxWidth: 460, mx: "auto", width: "100%", display: "flex", flexDirection: "column", justifyContent: "flex-start" }}>
+    <Box sx={{ ...gutter, display: "flex", flexDirection: "column", minHeight: "100%", py: { xs: 3, sm: 5 }, justifyContent: "center" }}>
+        <Box sx={{ maxWidth: 460, mx: "auto", width: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}>
           <Card
             component="form"
             onSubmit={(e: React.FormEvent) => { e.preventDefault(); void (sent ? verify() : requestCode()); }}
@@ -134,13 +134,17 @@ export function SignIn({ googleEnabled }: { googleEnabled: boolean }) {
         >
           <CardContent sx={{ p: 0 }}>
             <Stack spacing={1.5}>
-              <Stack direction="row" sx={{ gap: 1, alignItems: "center", justifyContent: "center" }}>
+              {!sent ? <Stack direction="row" sx={{ gap: 1, alignItems: "center", justifyContent: "center" }}>
                 <Box sx={{ width: 44, height: 44, borderRadius: RADIUS.pill, display: "grid", placeItems: "center", bgcolor: "rgba(139,34,82,.1)", color: "primary.main" }}><ShieldIcon /></Box>
                 <Box sx={{ textAlign: "left" }}>
                   <Typography component="h2" sx={{ ...typeStyles.sectionTitle, mb: 0, textAlign: "left" }}>{t("welcomeBack")}</Typography>
                   <Typography sx={{ ...typeStyles.small, color: "text.secondary" }}>{t("subtitle")}</Typography>
                 </Box>
-              </Stack>
+              </Stack> : <Stack sx={{ alignItems: "center", textAlign: "center", gap: .75, py: 1 }}>
+                <Box sx={{ width: 48, height: 48, borderRadius: "50%", display: "grid", placeItems: "center", bgcolor: "rgba(139,34,82,.08)", color: "primary.main", mb: .25 }}><ShieldIcon /></Box>
+                <Typography component="h2" sx={{ ...typeStyles.subheading, fontFamily: "Playfair Display Variable, Georgia, serif", fontSize: "1.35rem" }}>{t("verifyTitle")}</Typography>
+                <Typography sx={{ ...typeStyles.small, color: "text.secondary" }}>{t("enterCode", { phone: sent.phone })}</Typography>
+              </Stack>}
               {error && <Alert severity="error">{error}</Alert>}
               {linkTicket && <Alert severity="info">{t("googleDone")}</Alert>}
               {!sent ? (
@@ -254,7 +258,6 @@ export function SignIn({ googleEnabled }: { googleEnabled: boolean }) {
                 </Fragment>
               ) : (
                 <Fragment key="code">
-                  <Typography sx={{ ...typeStyles.small, color: "text.primary" }}>{t("enterCode", { phone: sent.phone })}</Typography>
                   {sent.devCode && <Alert severity="warning">{t("devCode", { code: sent.devCode })}</Alert>}
                   <TextField
                     label={t("code")}
@@ -264,7 +267,7 @@ export function SignIn({ googleEnabled }: { googleEnabled: boolean }) {
                     autoFocus
                     value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                    sx={{ ...inputSx, minHeight: { xs: 44, sm: 40 } }}
+                    sx={{ ...inputSx, minHeight: { xs: 56, sm: 60 }, "& input": { textAlign: "center", letterSpacing: ".45em", fontSize: "1.35rem", fontWeight: 700, pl: "calc(1em + .45em)" } }}
                   />
                   <Button type="submit" variant="contained" size="large" startIcon={<ShieldIcon />} loading={busy} disabled={code.length !== 6} sx={{ minHeight: { xs: 44, sm: 40 } }}>
                     {t("verify")}

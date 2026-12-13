@@ -4,6 +4,7 @@ import { HeroArt } from "@/components/art/Illustrations";
 import { LogoMark } from "@/components/art/Logo";
 import { LanguageSwitcher } from "@/components/common/i18n";
 import { BRAND_GRADIENT, rise } from "@/components/common/theme";
+import { BackgroundShapes } from "@/components/common/BackgroundShapes";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Alert, Box, Button, Card, CardContent, Chip, Stack, TextField, Typography } from "@mui/material";
@@ -39,7 +40,8 @@ export function AdminLogin() {
   };
 
   return (
-    <Box sx={{ minHeight: "100dvh", display: "grid", gridTemplateColumns: { md: "1.1fr 1fr" } }}>
+    <Box sx={{ position: "relative", overflow: "hidden", isolation: "isolate", minHeight: "100dvh", display: "grid", gridTemplateColumns: { md: "1.1fr 1fr" } }}>
+      <BackgroundShapes />
       <Stack sx={{ display: { xs: "none", md: "flex" }, background: BRAND_GRADIENT, color: "#fff", alignItems: "center", justifyContent: "center", p: 5, gap: 2, textAlign: "center" }}>
         <HeroArt sx={{ width: "100%", maxWidth: 420 }} />
         <Typography variant="h4" component="p">{t("subtitle")}</Typography>

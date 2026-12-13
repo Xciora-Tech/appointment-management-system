@@ -21,6 +21,7 @@ import TeamIcon from "@mui/icons-material/AdminPanelSettings";
 import AccountIcon from "@mui/icons-material/ManageAccounts";
 import { gutter } from "@/components/common/theme";
 import { Loading } from "@/components/common/ui";
+import { BackgroundShapes } from "@/components/common/BackgroundShapes";
 import { useGet, useSession } from "@/redux/hooks";
 import type { Permission } from "@/lib/permissions";
 import type { AdminMe } from "@/types";
@@ -98,7 +99,8 @@ function Panel({ children }: { children: React.ReactNode }) {
         <Toolbar variant="dense" sx={{ minHeight: 60 }} />
         {menu}
       </Drawer>
-      <Box component="main" sx={{ ml: { md: `${WIDTH}px` }, ...gutter, width: "auto", py: { xs: 1.5, sm: 3 }, "@media print": { ml: 0 } }}>
+      <Box component="main" sx={{ position: "relative", isolation: "isolate", minHeight: "100dvh", ml: { md: `${WIDTH}px` }, ...gutter, width: "auto", py: { xs: 1.5, sm: 3 }, "@media print": { ml: 0 } }}>
+        <BackgroundShapes />
         <Toolbar variant="dense" className="no-print" sx={{ minHeight: 60 }} />
         {children}
       </Box>

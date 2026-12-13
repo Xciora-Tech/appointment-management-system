@@ -117,6 +117,7 @@
     "backToHome": "Back to home",
     "subtitle": "We'll send a one-time code. No password needed.",
     "googleDone": "Google verified. Add your phone number once to finish.",
+    "verifyTitle": "Verify your number",
     "mobile": "Mobile number",
     "captcha": "Quick check: what is {question}?",
     "sendCode": "Send code",
