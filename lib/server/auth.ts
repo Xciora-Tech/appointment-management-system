@@ -21,7 +21,7 @@ export async function requireAdmin(req: NextRequest, ...needed: Permission[]): P
   const id = await authenticate(req, "admin");
   const { admins, roles } = await collections();
   const admin = await admins.findOne({ _id: id, status: "active" });
-  if (!admin || !admin.totpEnabled) throw unauthorized("Account unavailable");
+  if (!admin) throw unauthorized("Account unavailable");
   const role = await roles.findOne({ key: admin.roleKey });
   const permissions = new Set<Permission>(admin.roleKey === SUPER_ADMIN ? ALL_PERMISSIONS : (role?.permissions ?? []));
   const ctx: AdminContext = {

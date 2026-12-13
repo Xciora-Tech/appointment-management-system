@@ -197,7 +197,13 @@
       "restart": "Start over",
       "point1": "Calendar per stylist",
       "point2": "Deposits and cash closing",
-      "point3": "Two-factor protected"
+      "point3": "Two-factor protected",
+      "registerTitle": "Create owner account",
+      "registerSubtitle": "Set up the first Super-Admin for this salon.",
+      "createAccount": "Create account",
+      "haveAccount": "Already have an account? Sign in",
+      "needAccount": "First time here? Create the owner account",
+      "registerDone": "Account created"
     },
     "dashboard": {
       "morning": "Good morning, {name}",
@@ -492,7 +498,20 @@
       "earningsNote": "Only completed visits count. Any commission is agreed with the salon.",
       "logins": "Recent sign-ins",
       "ok": "Signed in",
-      "failed": "Failed"
+      "failed": "Failed",
+      "twofaTitle": "Two-factor sign-in",
+      "twofaOn": "Two-factor sign-in is on. You'll enter a code from your authenticator app when signing in.",
+      "twofaOff": "Two-factor sign-in is off. Turn it on to protect this account.",
+      "enable2fa": "Turn on 2FA",
+      "disable2fa": "Turn off 2FA",
+      "disableConfirm": "Current password to turn off 2FA",
+      "disableAction": "Turn off 2FA",
+      "scanHint": "Scan this QR code with Google Authenticator (or similar), then enter the 6-digit code to finish turning it on.",
+      "enabledMsg": "Two-factor sign-in is on",
+      "disabledMsg": "Two-factor sign-in is off",
+      "code": "6-digit code",
+      "verify": "Verify",
+      "key": "Or type this key: {secret}"
     }
   }
 }

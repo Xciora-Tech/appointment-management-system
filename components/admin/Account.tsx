@@ -45,6 +45,8 @@ export function Account() {
   const [name, setName] = useState(me.name);
   const [avatar, setAvatar] = useState(me.avatar);
   const [pw, setPw] = useState({ currentPassword: "", newPassword: "" });
+  const [enroll, setEnroll] = useState<{ secret: string; qr: string } | null>(null);
+  const [enrollCode, setEnrollCode] = useState("");
   if (!data) return <Loading error={error} />;
   const e = data.earnings;
 
@@ -119,6 +121,37 @@ export function Account() {
           )}
         </Box>
       )}
+
+      <Card sx={{ mt: 3, ...rise(3) }} className="no-print">
+        <CardContent>
+          <Stack spacing={1.5}>
+            <Typography variant="h6">{t("twofaTitle")}</Typography>
+            <Alert severity={data.twofa ? "success" : "warning"}>{data.twofa ? t("twofaOn") : t("twofaOff")}</Alert>
+            {data.twofa ? (
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ alignItems: { sm: "center" } }}>
+                <TextField size="small" type="password" label={t("disableConfirm")} value={pw.currentPassword} onChange={(ev) => setPw({ ...pw, currentPassword: ev.target.value })} />
+                <Button color="warning" variant="outlined" onClick={() => void act(async () => { await send("auth/admin-2fa/disable", { password: pw.currentPassword }); setPw({ ...pw, currentPassword: "" }); }, t("disabledMsg"))}>{t("disable2fa")}</Button>
+              </Stack>
+            ) : (
+              <Stack spacing={1.5}>
+                <Button variant="outlined" onClick={async () => { try { const res = await send<{ secret: string; qr: string }>("auth/admin-2fa/enable", {}); setEnroll(res); setEnrollCode(""); } catch (err) { act(() => Promise.reject(err)); } }}>{t("enable2fa")}</Button>
+                {enroll && (
+                  <Stack spacing={1.5}>
+                    <Alert severity="info">{t("scanHint")}</Alert>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={enroll.qr} alt="QR" width={220} height={220} style={{ alignSelf: "start" }} />
+                    <Typography variant="caption" sx={{ wordBreak: "break-all" }}>{t("key", { secret: enroll.secret })}</Typography>
+                    <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+                      <TextField size="small" label={t("code")} value={enrollCode} onChange={(ev) => setEnrollCode(ev.target.value.replace(/\D/g, "").slice(0, 6))} />
+                      <Button variant="contained" onClick={() => void act(async () => { await send("auth/admin-2fa/enable", { code: enrollCode }); setEnroll(null); setEnrollCode(""); }, t("enabledMsg"))}>{t("verify")}</Button>
+                    </Stack>
+                  </Stack>
+                )}
+              </Stack>
+            )}
+          </Stack>
+        </CardContent>
+      </Card>
 
       <Card sx={{ mt: 3, ...rise(3) }} className="no-print">
         <CardContent>
