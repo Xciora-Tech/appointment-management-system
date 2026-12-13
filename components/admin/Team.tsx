@@ -15,7 +15,6 @@ import type { AccountView, LoginView, PublicData, RoleView } from "@/types";
 
 function UserDialog({ user, roles, stylists, onClose }: { user: Partial<AccountView>; roles: RoleView[]; stylists: { id: string; name: string }[]; onClose: () => void }) {
   const t = useTranslations("admin.team");
-  const accountText = useTranslations("admin.account");
   const c = useTranslations("common");
   const [send] = useSend();
   const [f, setF] = useState({ name: user.name ?? "", email: user.email ?? "", roleKey: user.roleKey ?? roles.at(-1)?.key ?? "", password: "", avatar: user.avatar ?? "", stylistId: user.stylistId ?? "" });
@@ -78,6 +77,7 @@ function RoleDialog({ role, onClose }: { role: Partial<RoleView>; onClose: () =>
 
 export function Team() {
   const t = useTranslations("admin.team");
+  const accountText = useTranslations("admin.account");
   const c = useTranslations("common");
   const nav = useTranslations("admin.nav");
   const f = useFormat();
