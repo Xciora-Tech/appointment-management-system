@@ -4,6 +4,7 @@ import { HeroArt } from "@/components/art/Illustrations";
 import { LogoMark } from "@/components/art/Logo";
 import { LanguageSwitcher } from "@/components/common/i18n";
 import { BRAND_GRADIENT, rise } from "@/components/common/theme";
+import { BackgroundShapes } from "@/components/common/BackgroundShapes";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Alert, Box, Button, Card, CardContent, Chip, Stack, TextField, Typography } from "@mui/material";
@@ -73,8 +74,8 @@ export function AdminLogin() {
             <Stack component="form" spacing={2} onSubmit={submit}>
               <Stack sx={{ alignItems: "center", gap: 1, textAlign: "center" }}>
                 <LogoMark size={54} />
-                <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>{title}</Typography>
-                <Typography variant="body2" color="text.secondary">{subtitle}</Typography>
+                <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>{t("title")}</Typography>
+                <Typography variant="body2" color="text.secondary">{t("subtitle")}</Typography>
               </Stack>
               {setup?.setupRequired && (
                 <Alert severity="info">
@@ -87,20 +88,11 @@ export function AdminLogin() {
               )}
               {error && <Alert severity="error">{error}</Alert>}
 
-              {mode === "register" ? (
-                <>
-                  <TextField label={c("name")} required value={name} onChange={(e) => setName(e.target.value)} />
-                  <TextField label={c("email")} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
-                  <TextField label={t("password")} type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-                  <Button type="submit" variant="contained" size="large" loading={busy} sx={{ minHeight: 48, borderRadius: 99, background: BRAND_GRADIENT }}>{t("createAccount")}</Button>
-                  <Link component="button" type="button" variant="body2" onClick={() => { setMode("login"); setError(""); }}>{t("haveAccount")}</Link>
-                </>
-              ) : !step ? (
+              {!step ? (
                 <>
                   <TextField label={c("email")} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
                   <TextField label={t("password")} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
                   <Button type="submit" variant="contained" size="large" loading={busy} sx={{ minHeight: 48, borderRadius: 99, background: BRAND_GRADIENT }}>{t("continue")}</Button>
-                  {canRegister && <Link component="button" type="button" variant="body2" onClick={() => { setMode("register"); setError(""); }}>{t("needAccount")}</Link>}
                 </>
               ) : (
                 <>

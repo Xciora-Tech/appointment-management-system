@@ -46,7 +46,6 @@ export function Reports() {
   const common = useTranslations("common");
   const status = useTranslations("status");
   const method = useTranslations("method");
-  const locale = useTranslations("admin.reports");
   const f = useFormat();
   const { can } = useAdmin();
   const [date, setDate] = useState(() => toLocal(new Date()).date);
@@ -77,7 +76,7 @@ export function Reports() {
                     return <Box key={c.method}>
                       <Stack direction="row" sx={{ justifyContent: "space-between", mb: .6 }}>
                         <Typography variant="body2">{method(c.method as "cash")}</Typography>
-                        <Typography variant="body2" fontWeight={700}>{f.money(c.net)}</Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>{f.money(c.net)}</Typography>
                       </Stack>
                       <AmountBar value={c.received} max={max} color="#319269" />
                       <Stack direction="row" sx={{ justifyContent: "space-between", mt: .45 }}>
@@ -88,7 +87,7 @@ export function Reports() {
                   })}
                 </Stack>
                 <Divider sx={{ my: 1.5, borderColor: "rgba(139,34,82,.1)" }} />
-                <Stack direction="row" sx={{ justifyContent: "space-between" }}><Typography fontWeight={700}>{common("total")}</Typography><Typography fontWeight={700}>{f.money(net)}</Typography></Stack>
+                <Stack direction="row" sx={{ justifyContent: "space-between" }}><Typography sx={{ fontWeight: 700 }}>{common("total")}</Typography><Typography sx={{ fontWeight: 700 }}>{f.money(net)}</Typography></Stack>
               </Section>
             </Grid>
             <Grid size={{ xs: 12, md: 7 }}>
@@ -98,10 +97,10 @@ export function Reports() {
                   {data.entries.map((e, i) => (
                     <Stack key={`${e.code}-${e.at}-${i}`} direction="row" spacing={1} sx={{ py: 1, alignItems: "center", justifyContent: "space-between" }}>
                       <Box sx={{ minWidth: 0 }}>
-                        <Typography variant="body2" fontWeight={600} noWrap>{e.customer} <Typography component="span" variant="caption" color="text.secondary">· {e.code}</Typography></Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>{e.customer} <Typography component="span" variant="caption" color="text.secondary">· {e.code}</Typography></Typography>
                         <Typography variant="caption" color="text.secondary" component="div">{f.time(e.at)} · {method(e.method as "cash")}{e.trxId ? ` · ${e.trxId}` : ""}</Typography>
                       </Box>
-                      <Typography variant="body2" fontWeight={700} color={e.kind === "refund" ? "error.main" : "success.main"} sx={{ whiteSpace: "nowrap" }}>{e.kind === "refund" ? "−" : "+"}{f.money(e.amount)}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 700, color: e.kind === "refund" ? "error.main" : "success.main", whiteSpace: "nowrap" }}>{e.kind === "refund" ? "−" : "+"}{f.money(e.amount)}</Typography>
                     </Stack>
                   ))}
                 </Stack>
@@ -115,8 +114,8 @@ export function Reports() {
               <Stack spacing={1.25}>
                 {items.map((item) => <Box key={item.name}>
                   <Stack direction="row" sx={{ justifyContent: "space-between", mb: .55 }}>
-                    <Typography variant="body2" fontWeight={600}>{item.name} <Typography component="span" variant="caption" color="text.secondary">× {f.number(item.count)}</Typography></Typography>
-                    <Typography variant="body2" fontWeight={700}>{f.money(item.value)}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600 }}>{item.name} <Typography component="span" variant="caption" color="text.secondary">× {f.number(item.count)}</Typography></Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 700 }}>{f.money(item.value)}</Typography>
                   </Stack>
                   <AmountBar value={item.value} max={max} color="#9b1b5a" />
                 </Box>)}

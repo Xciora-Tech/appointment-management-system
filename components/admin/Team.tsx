@@ -91,6 +91,8 @@ export function Team() {
   const [user, setUser] = useState<Partial<AccountView> | null>(null);
   const [role, setRole] = useState<Partial<RoleView> | null>(null);
   if (!users.data || !roles.data) return <Loading error={users.error || roles.error} />;
+  const accounts = users.data.accounts;
+  const loginEvents = users.data.logins;
   const roleName = (key: string) => roles.data!.find((r) => r.key === key)?.name ?? key;
   const run = (action: string, u: AccountView, label: string) => {
     if (window.confirm(t("confirm", { action: label, email: u.email }))) void act(() => send("admin/users", { action, id: u.id }));
@@ -108,7 +110,7 @@ export function Team() {
       </Tabs>
       {tab === "users" && (
         <Card sx={{ bgcolor: "rgba(255,255,255,.54)", boxShadow: "none", overflow: "hidden", ...rise() }}>
-          {users.data.accounts.map((u, index) => (
+          {accounts.map((u, index) => (
             <Box key={u.id}>
               <Stack direction={{ xs: "column", sm: "row" }} sx={{ p: { xs: 1.5, sm: 2 }, gap: 1.5, alignItems: { sm: "center" } }}>
                 <PersonAvatar name={u.name} src={u.avatar} size={46} />
@@ -127,7 +129,7 @@ export function Team() {
                   {can("users.delete") && <Button size="small" color="error" onClick={() => run("delete", u, c("delete"))}>{c("delete")}</Button>}
                 </Stack>
               </Stack>
-              {index < users.data.accounts.length - 1 && <Divider sx={{ borderColor: "rgba(139,34,82,.08)" }} />}
+              {index < accounts.length - 1 && <Divider sx={{ borderColor: "rgba(139,34,82,.08)" }} />}
             </Box>
           ))}
           <Typography variant="caption" color="text.secondary" component="div" sx={{ px: 2, py: 1.25 }}>{t("customersNote")}</Typography>
@@ -152,13 +154,13 @@ export function Team() {
       )}
       {tab === "logins" && (
         <Card sx={{ bgcolor: "rgba(255,255,255,.54)", boxShadow: "none", overflow: "hidden" }}>
-          {users.data.logins.map((l, i) => <Box key={l.id}>
+          {loginEvents.map((l, i) => <Box key={l.id}>
             <Stack direction={{ xs: "column", sm: "row" }} sx={{ alignItems: { sm: "center" }, gap: .5, px: 2, py: 1.25 }}>
               <Chip size="small" color={l.success ? "success" : "error"} label={l.success ? accountText("ok") : accountText("failed")} sx={{ width: "fit-content" }} />
               <Typography variant="body2" sx={{ flex: 1 }}>{f.dateTime(l.at)} · {l.audience} · {l.identifier}</Typography>
               <Typography variant="caption" color="text.secondary">{l.detail} · {l.ip}</Typography>
             </Stack>
-            {i < users.data.logins.length - 1 && <Divider sx={{ borderColor: "rgba(139,34,82,.08)" }} />}
+            {i < loginEvents.length - 1 && <Divider sx={{ borderColor: "rgba(139,34,82,.08)" }} />}
           </Box>)}
         </Card>
       )}
