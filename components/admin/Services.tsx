@@ -2,10 +2,9 @@
 import { useTranslations } from "next-intl";
 import { CategoryBadge } from "@/components/art/Illustrations";
 import { useFormat, useLocalized } from "@/components/common/i18n";
-import { hoverLift, rise } from "@/components/common/theme";
 import ServicesIcon from "@mui/icons-material/ContentCut";
 import { useState } from "react";
-import { Alert, Box, Button, Card, CardContent, Chip, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Card, Chip, Divider, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
 import { useAdmin } from "@/components/admin/AdminShell";
 import type { Catalog } from "@/components/admin/NewBooking";
 import { FormDialog, Loading, PageTitle, useAction } from "@/components/common/ui";
@@ -101,30 +100,35 @@ export function Services() {
         </Alert>
       )}
       {data.categories.map((cat) => (
-        <Box key={cat.id} sx={{ mb: 3 }}>
+        <Box key={cat.id} sx={{ mb: 2.5 }}>
           <Stack direction="row" sx={{ alignItems: "center", gap: 1, mb: 1 }}>
-            <CategoryBadge name={cat.name} size={34} />
+            <CategoryBadge name={cat.name} size={30} />
             <Typography variant="h6" sx={{ flex: 1 }}>{local(cat.name, cat.nameBn)}</Typography>
             {can("services.edit") && <Button size="small" onClick={() => setCategory(cat)}>{t("rename")}</Button>}
             {can("services.delete") && <Button size="small" color="error" onClick={() => remove("category", cat.id, cat.name)}>{c("delete")}</Button>}
           </Stack>
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "1fr 1fr" }, gap: 1.25 }}>
-            {data.services.filter((s) => s.categoryId === cat.id).map((s, i) => (
-              <Card key={s.id} sx={{ ...rise(i), ...hoverLift }}>
-                <CardContent sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "center", py: 1.25, "&:last-child": { pb: 1.25 } }}>
-                  <Box sx={{ flex: 1, minWidth: 180 }}>
-                    <Typography component="div" sx={{ fontWeight: 700 }}>{local(s.name, s.nameBn)} {!s.active && <Chip size="small" label={t("hidden")} />}</Typography>
-                    <Typography color="primary" sx={{ fontWeight: 800 }}>{fmt.money(s.price)}</Typography>
-                    <Typography variant="body2" color="text.secondary">
+          <Card sx={{ bgcolor: "rgba(255,255,255,.54)", boxShadow: "none", overflow: "hidden" }}>
+            {data.services.filter((s) => s.categoryId === cat.id).map((s, i, list) => (
+              <Box key={s.id}>
+                <Stack direction={{ xs: "column", sm: "row" }} sx={{ gap: { xs: .5, sm: 2 }, alignItems: { xs: "stretch", sm: "center" }, p: { xs: 1.25, sm: 1.5 } }}>
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Typography component="div" sx={{ fontWeight: 700, lineHeight: 1.3 }}>{local(s.name, s.nameBn)} {!s.active && <Chip size="small" label={t("hidden")} />}</Typography>
+                    <Typography variant="caption" color="text.secondary" component="div" sx={{ mt: .25 }}>
                       {t("meta", { duration: fmt.number(s.durationMin), buffer: fmt.number(s.bufferMin), deposit: fmt.money(s.deposit), hours: fmt.number(s.cancelWindowHours) })} · {s.rescheduleEnabled ? t("rescheduleTimes", { count: fmt.number(s.rescheduleLimit) }) : t("noReschedule")}
                     </Typography>
                   </Box>
-                  {can("services.edit") && <Button size="small" onClick={() => setService(s)}>{c("edit")}</Button>}
-                  {can("services.delete") && <Button size="small" color="error" onClick={() => remove("service", s.id, s.name)}>{c("delete")}</Button>}
-                </CardContent>
-              </Card>
+                  <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", gap: 1 }}>
+                    <Typography sx={{ minWidth: { sm: 100 }, textAlign: { sm: "right" }, fontWeight: 800, color: "primary.main", whiteSpace: "nowrap" }}>{fmt.money(s.price)}</Typography>
+                    <Stack direction="row" sx={{ gap: .25, flex: "none" }}>
+                      {can("services.edit") && <Button size="small" onClick={() => setService(s)}>{c("edit")}</Button>}
+                      {can("services.delete") && <Button size="small" color="error" onClick={() => remove("service", s.id, s.name)}>{c("delete")}</Button>}
+                    </Stack>
+                  </Stack>
+                </Stack>
+                {i < list.length - 1 && <Divider sx={{ borderColor: "rgba(139,34,82,.08)" }} />}
+              </Box>
             ))}
-          </Box>
+          </Card>
         </Box>
       ))}
       {category && <CategoryDialog category={category} onClose={() => setCategory(null)} />}

@@ -56,30 +56,30 @@ export function Account() {
       <PageTitle title={nav("account")} subtitle={me.stylist ? t("stylistNote", { name: me.stylist.name }) : t("role", { role: me.roleName })} icon={<AccountIcon />} />
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }} className="no-print">
-          <Card sx={rise(1)}>
-            <CardContent component="form" onSubmit={(ev: React.FormEvent) => { ev.preventDefault(); void act(() => send("admin/account", { name, avatar }, "PUT"), t("profileSaved")); }}>
+          <Card variant="outlined" sx={{ height: "100%", borderColor: "rgba(139,34,82,.1)", bgcolor: "rgba(255,255,255,.68)", boxShadow: "none", ...rise(1) }}>
+            <CardContent component="form" onSubmit={(ev: React.FormEvent) => { ev.preventDefault(); void act(() => send("admin/account", { name, avatar }, "PUT"), t("profileSaved")); }} sx={{ p: { xs: 1.5, sm: 2 }, "&:last-child": { pb: { xs: 1.5, sm: 2 } } }}>
               <Stack spacing={2}>
-                <Typography variant="h6">{t("profile")}</Typography>
+                <Typography variant="subtitle1" sx={{ color: "#410131", fontWeight: 700 }}>{t("profile")}</Typography>
                 <ImageUpload kind="avatar" name={name} value={avatar} onChange={setAvatar} size={84} />
-                <TextField label={c("name")} required value={name} onChange={(ev) => setName(ev.target.value)} />
-                <TextField label={t("email")} value={me.email} disabled />
-                <Button type="submit" variant="contained">{t("saveProfile")}</Button>
+                <TextField label={c("name")} required value={name} onChange={(ev) => setName(ev.target.value)} size="small" />
+                <TextField label={t("email")} value={me.email} disabled size="small" />
+                <Button type="submit" variant="contained" sx={{ alignSelf: "flex-start", minWidth: 160 }}>{t("saveProfile")}</Button>
               </Stack>
             </CardContent>
           </Card>
         </Grid>
         <Grid size={{ xs: 12, md: 6 }} className="no-print">
-          <Card sx={rise(2)}>
+          <Card variant="outlined" sx={{ height: "100%", borderColor: "rgba(139,34,82,.1)", bgcolor: "rgba(255,255,255,.68)", boxShadow: "none", ...rise(2) }}>
             <CardContent component="form" onSubmit={(ev: React.FormEvent) => {
               ev.preventDefault();
               void act(async () => { await send("admin/account", pw, "PUT"); await signOut(); }, t("passwordChanged"));
-            }}>
+            }} sx={{ p: { xs: 1.5, sm: 2 }, "&:last-child": { pb: { xs: 1.5, sm: 2 } } }}>
               <Stack spacing={2}>
-                <Typography variant="h6">{t("password")}</Typography>
+                <Typography variant="subtitle1" sx={{ color: "#410131", fontWeight: 700 }}>{t("password")}</Typography>
                 <Alert severity="info">{t("passwordNote")}</Alert>
-                <TextField label={t("current")} type="password" autoComplete="current-password" required value={pw.currentPassword} onChange={(ev) => setPw({ ...pw, currentPassword: ev.target.value })} />
-                <TextField label={t("new")} type="password" autoComplete="new-password" required value={pw.newPassword} onChange={(ev) => setPw({ ...pw, newPassword: ev.target.value })} />
-                <Button type="submit" variant="outlined">{t("changePassword")}</Button>
+                <TextField label={t("current")} type="password" autoComplete="current-password" required value={pw.currentPassword} onChange={(ev) => setPw({ ...pw, currentPassword: ev.target.value })} size="small" />
+                <TextField label={t("new")} type="password" autoComplete="new-password" required value={pw.newPassword} onChange={(ev) => setPw({ ...pw, newPassword: ev.target.value })} size="small" />
+                <Button type="submit" variant="outlined" sx={{ alignSelf: "flex-start", minWidth: 160 }}>{t("changePassword")}</Button>
               </Stack>
             </CardContent>
           </Card>
@@ -104,11 +104,11 @@ export function Account() {
           <Typography variant="caption" color="text.secondary" component="p" sx={{ my: 1 }}>{t("earningsNote")}</Typography>
           {!e.items.length ? <EmptyState text={t("noVisits")} /> : (
             <Stack spacing={2}>
-              <Card><CardContent>
-                <Typography variant="h6" sx={{ mb: 1 }}>{t("byService")}</Typography>
+              <Card variant="outlined" sx={{ bgcolor: "rgba(255,255,255,.62)", boxShadow: "none", borderColor: "rgba(139,34,82,.1)" }}><CardContent>
+                <Typography variant="subtitle1" sx={{ mb: 1, color: "#410131", fontWeight: 700 }}>{t("byService")}</Typography>
                 {e.byService.map((s) => <Row key={s.name} label={`${local(s.name, s.nameBn)} × ${f.number(s.count)}`} value={f.money(s.value)} />)}
               </CardContent></Card>
-              <Card><CardContent>
+              <Card variant="outlined" sx={{ bgcolor: "rgba(255,255,255,.62)", boxShadow: "none", borderColor: "rgba(139,34,82,.1)" }}><CardContent>
                 {e.items.map((i, k) => (
                   <Box key={i.id}>
                     {k > 0 && <Divider sx={{ my: 1 }} />}
@@ -122,10 +122,10 @@ export function Account() {
         </Box>
       )}
 
-      <Card sx={{ mt: 3, ...rise(3) }} className="no-print">
+      <Card variant="outlined" sx={{ mt: 2, borderColor: "rgba(139,34,82,.1)", bgcolor: "rgba(255,255,255,.62)", boxShadow: "none", ...rise(3) }} className="no-print">
         <CardContent>
           <Stack spacing={1.5}>
-            <Typography variant="h6">{t("twofaTitle")}</Typography>
+            <Typography variant="subtitle1" sx={{ color: "#410131", fontWeight: 700 }}>{t("twofaTitle")}</Typography>
             <Alert severity={data.twofa ? "success" : "warning"}>{data.twofa ? t("twofaOn") : t("twofaOff")}</Alert>
             {data.twofa ? (
               <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ alignItems: { sm: "center" } }}>
@@ -153,15 +153,18 @@ export function Account() {
         </CardContent>
       </Card>
 
-      <Card sx={{ mt: 3, ...rise(3) }} className="no-print">
+      <Card variant="outlined" sx={{ mt: 1.5, borderColor: "rgba(139,34,82,.1)", bgcolor: "rgba(255,255,255,.62)", boxShadow: "none", ...rise(4) }} className="no-print">
         <CardContent>
-          <Typography variant="h6" sx={{ mb: 1 }}>{t("logins")}</Typography>
-          {data.logins.map((l) => (
-            <Stack key={l.id} direction="row" sx={{ gap: 1, alignItems: "center", py: 0.5, flexWrap: "wrap" }}>
-              <Chip size="small" color={l.success ? "success" : "error"} label={l.success ? t("ok") : t("failed")} />
-              <Typography variant="body2">{f.dateTime(l.at)} · {l.ip}</Typography>
-            </Stack>
-          ))}
+          <Typography variant="subtitle1" sx={{ mb: 1, color: "#410131", fontWeight: 700 }}>{t("logins")}</Typography>
+          <Stack divider={<Divider flexItem sx={{ borderColor: "rgba(139,34,82,.08)" }} />}>
+            {data.logins.map((l) => (
+              <Stack key={l.id} direction={{ xs: "column", sm: "row" }} sx={{ gap: .5, alignItems: { sm: "center" }, py: 1 }}>
+                <Chip size="small" color={l.success ? "success" : "error"} label={l.success ? t("ok") : t("failed")} sx={{ width: "fit-content" }} />
+                <Typography variant="body2" sx={{ flex: 1 }}>{f.dateTime(l.at)}</Typography>
+                <Typography variant="caption" color="text.secondary">{l.detail} · {l.ip}</Typography>
+              </Stack>
+            ))}
+          </Stack>
         </CardContent>
       </Card>
     </>
