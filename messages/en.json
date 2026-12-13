@@ -222,7 +222,9 @@
       "createAccount": "Create account",
       "haveAccount": "Already have an account? Sign in",
       "needAccount": "First time here? Create the owner account",
-      "registerDone": "Account created"
+      "registerDone": "Account created",
+      "setupTitle": "First-time setup",
+      "setupBody": "Use these temporary credentials to sign in, then change your password and email."
     },
     "dashboard": {
       "morning": "Good morning, {name}",
@@ -530,7 +532,9 @@
       "disabledMsg": "Two-factor sign-in is off",
       "code": "6-digit code",
       "verify": "Verify",
-      "key": "Or type this key: {secret}"
+      "key": "Or type this key: {secret}",
+      "setupBanner": "You're signed in with temporary credentials. Please change your password and email.",
+      "emailChanged": "Email updated"
     }
   }
 }

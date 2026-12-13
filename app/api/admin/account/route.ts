@@ -52,6 +52,7 @@ export const GET = handler(async (req) => {
   }
   return {
     twofa: admin.totpEnabled,
+    mustChangePassword: !!admin.mustChangePassword,
     logins: history.map((l) => ({ id: l._id.toHexString(), success: l.success, detail: l.detail, ip: l.ip, userAgent: l.userAgent, at: l.at.toISOString() })),
     earnings,
   };
@@ -59,6 +60,7 @@ export const GET = handler(async (req) => {
 
 const schema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
+  email: z.email().optional(),
   avatar: imageUrl.optional(),
   currentPassword: z.string().max(200).optional(),
   newPassword: z.string().min(10, "Use at least 10 characters").max(200).optional(),
@@ -67,17 +69,25 @@ const schema = z.object({
 export const PUT = handler(async (req) => {
   const { admin } = await requireAdmin(req);
   const input = await parseBody(req, schema);
-  const { admins } = await collections();
+  const { admins, settings } = await collections();
   const set: Record<string, unknown> = {};
   if (input.name !== undefined) set.name = input.name;
   if (input.avatar !== undefined) set.avatar = input.avatar;
+  if (input.email !== undefined && input.email.toLowerCase() !== admin.email) {
+    const email = input.email.toLowerCase();
+    const exists = await admins.findOne({ email, _id: { $ne: admin._id } });
+    if (exists) throw badRequest("That email already has an account");
+    set.email = email;
+  }
   if (input.newPassword) {
     if (!input.currentPassword || !(await verifyPassword(input.currentPassword, admin.passwordHash))) throw badRequest("Your current password is wrong");
     set.passwordHash = await hashPassword(input.newPassword);
+    set.mustChangePassword = false;
   }
   if (Object.keys(set).length) await admins.updateOne({ _id: admin._id }, { $set: set });
   if (set.passwordHash) {
-    // Every device, including this one, has to sign in again with the new password.
+    // Setup is done: remove the temporary credentials and force every device to sign in again.
+    await settings.deleteOne({ _id: "setup" });
     await revokeAll(admin._id);
     await audit("password_change", admin.email, admin.email);
   }
