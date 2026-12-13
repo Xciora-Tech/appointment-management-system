@@ -12,7 +12,7 @@ import { totpAt } from "../lib/totp.ts";
 import { addDays, toLocal, weekday } from "../lib/time.ts";
 
 const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3100";
-const { MONGODB_URI, SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD } = process.env;
+const { MONGODB_URI } = process.env;
 if (!MONGODB_URI) throw new Error("MONGODB_URI is required");
 // e2eUri() always appends "_e2e", so the drop below can never reach real data.
 const uri = e2eUri(MONGODB_URI);
@@ -97,7 +97,9 @@ step("OTP login, CAPTCHA, deposit booking pending, idempotent, slot taken");
 
 // ── admin with mandatory 2FA
 const admin = new Client();
-const login = await admin.ok("auth/admin-login", { email: SUPERADMIN_EMAIL, password: SUPERADMIN_PASSWORD });
+const setup = await admin.ok("auth/setup-status");
+assert.equal(setup.setupRequired, true, "first boot must expose temporary credentials");
+const login = await admin.ok("auth/admin-login", { email: setup.tempEmail, password: setup.tempPassword });
 assert.ok(login.enroll.secret);
 assert.equal((await admin.req("admin/dashboard")).status, 401);
 const code = totpAt(login.enroll.secret, Math.floor(Date.now() / 30_000));

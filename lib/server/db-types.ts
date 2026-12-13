@@ -33,6 +33,8 @@ export interface AdminDoc {
   avatar?: string;
   /** Set for stylists who sign in: they then only see their own work. */
   stylistId?: ObjectId | null;
+  /** True while the account still uses the auto-generated temporary credentials. */
+  mustChangePassword?: boolean;
 }
 
 export interface RoleDoc {
@@ -187,7 +189,8 @@ export interface ProviderConfig {
 export type SettingDoc =
   | { _id: "business"; value: Business }
   | { _id: "templates"; value: Templates }
-  | { _id: "providers"; value: ProviderConfig };
+  | { _id: "providers"; value: ProviderConfig }
+  | { _id: "setup"; value: { email: string; password: string } };
 
 export interface OtpDoc { _id: string; codeHash: string; attempts: number; expiresAt: Date }
 export interface RateDoc { _id: string; count: number; expiresAt: Date }
