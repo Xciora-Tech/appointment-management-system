@@ -216,6 +216,8 @@ export function MyBookings({ data }: { data: PublicData }) {
                 height: { xs: 72, sm: 100 },
                 flex: "none",
                 borderRadius: "50%",
+                border: 0,
+                appearance: "none",
                 background: GRAD,
                 color: "#fff",
                 display: "grid",
@@ -228,6 +230,7 @@ export function MyBookings({ data }: { data: PublicData }) {
                 boxShadow: `0 0 0 10px ${BLOB}`,
                 ...(still ? {} : { transition: "transform .15s" }),
                 "&:hover": { ...(still ? {} : { transform: "translateY(-2px)" }) },
+                "&:focus-visible": { outline: "3px solid #AE2168", outlineOffset: 4 },
               }}
               aria-label="profile-menu"
               onClick={(e) => {
@@ -443,7 +446,7 @@ export function MyBookings({ data }: { data: PublicData }) {
             <Typography sx={{ fontFamily: FONT_BODY, color: MUTED, fontSize: "1.02rem" }}>{emptyMessages[tab]}</Typography>
           </Box>
         ) : (
-          <Box sx={{ display: "grid", gap: { xs: 2, sm: 3 } }}>
+          <Box sx={{ display: "grid", gap: { xs: 1.5, sm: 2 } }}>
             {shown.map((a) => {
               const date = toLocal(new Date(a.startAt)).date;
               const dayNum = f.day(date, { day: "numeric" });

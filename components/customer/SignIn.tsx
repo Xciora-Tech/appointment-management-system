@@ -115,17 +115,17 @@ export function SignIn({ googleEnabled }: { googleEnabled: boolean }) {
 
   return (
     <Box sx={{ ...gutter, display: "flex", flexDirection: "column", minHeight: "100%", py: { xs: 3, sm: 5 }, justifyContent: "center" }}>
-        <Box sx={{ maxWidth: 460, mx: "auto", width: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+        <Box sx={{ maxWidth: 500, mx: "auto", width: "100%", display: "flex", flexDirection: "column", justifyContent: "center" }}>
           <Card
             component="form"
             onSubmit={(e: React.FormEvent) => { e.preventDefault(); void (sent ? verify() : requestCode()); }}
           sx={{
-            borderRadius: RADIUS.card,
+            borderRadius: { xs: 4, sm: 5 },
             border: 1,
-            borderColor: "divider",
-            boxShadow: "0 4px 24px rgba(0,0,0,.06)",
-            bgcolor: "#fff",
-            p: { xs: 1.5, sm: 2 },
+            borderColor: "rgba(139,34,82,.10)",
+            boxShadow: "0 18px 50px rgba(65,1,49,.09)",
+            bgcolor: "rgba(255,255,255,.94)",
+            p: { xs: 2.5, sm: 3.5 },
             mb: 0,
             display: "flex",
             flexDirection: "column",
@@ -134,12 +134,9 @@ export function SignIn({ googleEnabled }: { googleEnabled: boolean }) {
         >
           <CardContent sx={{ p: 0 }}>
             <Stack spacing={1.5}>
-              {!sent ? <Stack direction="row" sx={{ gap: 1, alignItems: "center", justifyContent: "center" }}>
-                <Box sx={{ width: 44, height: 44, borderRadius: RADIUS.pill, display: "grid", placeItems: "center", bgcolor: "rgba(139,34,82,.1)", color: "primary.main" }}><ShieldIcon /></Box>
-                <Box sx={{ textAlign: "left" }}>
-                  <Typography component="h2" sx={{ ...typeStyles.sectionTitle, mb: 0, textAlign: "left" }}>{t("welcomeBack")}</Typography>
-                  <Typography sx={{ ...typeStyles.small, color: "text.secondary" }}>{t("subtitle")}</Typography>
-                </Box>
+              {!sent ? <Stack sx={{ alignItems: "center", textAlign: "center", gap: .75, pb: 1 }}>
+                <Typography component="h2" sx={{ ...typeStyles.subheading, fontFamily: "Playfair Display Variable, Georgia, serif", fontSize: "1.45rem" }}>{t("welcomeBack")}</Typography>
+                <Typography sx={{ ...typeStyles.small, color: "text.secondary" }}>{t("subtitle")}</Typography>
               </Stack> : <Stack sx={{ alignItems: "center", textAlign: "center", gap: .75, py: 1 }}>
                 <Box sx={{ width: 48, height: 48, borderRadius: "50%", display: "grid", placeItems: "center", bgcolor: "rgba(139,34,82,.08)", color: "primary.main", mb: .25 }}><ShieldIcon /></Box>
                 <Typography component="h2" sx={{ ...typeStyles.subheading, fontFamily: "Playfair Display Variable, Georgia, serif", fontSize: "1.35rem" }}>{t("verifyTitle")}</Typography>
@@ -244,13 +241,13 @@ export function SignIn({ googleEnabled }: { googleEnabled: boolean }) {
                       sx={{ ...inputSx, minHeight: { xs: 44, sm: 40 } }}
                     />
                   )}
-                  <Button type="submit" variant="contained" size="large" startIcon={<SendIcon />} loading={busy} sx={{ minHeight: { xs: 44, sm: 40 } }}>
+                  <Button type="submit" variant="contained" size="large" startIcon={<SendIcon />} loading={busy} sx={{ minHeight: 48, borderRadius: 99, background: "linear-gradient(100deg,#7b1650,#cf5572)", boxShadow: "0 8px 20px rgba(123,22,80,.18)", "&:hover": { background: "linear-gradient(100deg,#6a1245,#bb4666)", boxShadow: "0 10px 24px rgba(123,22,80,.24)" } }}>
                     {t("sendCode")}
                   </Button>
                   {googleEnabled && !linkTicket && (
                     <>
                       <Divider sx={{ my: 1.5 }}>{t("or")}</Divider>
-                      <Button variant="outlined" fullWidth startIcon={<GoogleIcon />} onClick={google} disabled={busy} sx={{ minHeight: { xs: 44, sm: 40 } }}>
+                      <Button variant="outlined" fullWidth startIcon={<GoogleIcon />} onClick={google} disabled={busy} sx={{ minHeight: 46, borderRadius: 99, borderColor: "rgba(139,34,82,.2)" }}>
                         {t("google")}
                       </Button>
                     </>
