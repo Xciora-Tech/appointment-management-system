@@ -23,6 +23,7 @@ interface Earnings {
 }
 interface AccountData {
   twofa: boolean;
+  mustChangePassword: boolean;
   logins: { id: string; success: boolean; detail: string; ip: string; userAgent: string; at: string }[];
   earnings: Earnings | null;
 }
@@ -41,8 +42,9 @@ export function Account() {
 
   const today = toLocal(new Date()).date;
   const [range, setRange] = useState({ from: `${today.slice(0, 8)}01`, to: today });
-  const { data, error } = useGet<AccountData>(`admin/account?from=${range.from}&to=${range.to}`);
+  const { data, error, refetch } = useGet<AccountData>(`admin/account?from=${range.from}&to=${range.to}`);
   const [name, setName] = useState(me.name);
+  const [email, setEmail] = useState(me.email);
   const [avatar, setAvatar] = useState(me.avatar);
   const [pw, setPw] = useState({ currentPassword: "", newPassword: "" });
   const [enroll, setEnroll] = useState<{ secret: string; qr: string } | null>(null);
@@ -54,6 +56,9 @@ export function Account() {
     <>
       <PrintHeader subtitle={me.name} />
       <PageTitle title={nav("account")} subtitle={me.stylist ? t("stylistNote", { name: me.stylist.name }) : t("role", { role: me.roleName })} icon={<AccountIcon />} />
+      {data.mustChangePassword && (
+        <Alert severity="warning" sx={{ mb: 2 }}>{t("setupBanner")}</Alert>
+      )}
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 6 }} className="no-print">
           <Card variant="outlined" sx={{ height: "100%", borderColor: "rgba(139,34,82,.1)", bgcolor: "rgba(255,255,255,.68)", boxShadow: "none", ...rise(1) }}>

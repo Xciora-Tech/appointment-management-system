@@ -4,13 +4,13 @@ import { HeroArt } from "@/components/art/Illustrations";
 import { LogoMark } from "@/components/art/Logo";
 import { LanguageSwitcher } from "@/components/common/i18n";
 import { BRAND_GRADIENT, rise } from "@/components/common/theme";
-import { BackgroundShapes } from "@/components/common/BackgroundShapes";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Alert, Box, Button, Card, CardContent, Chip, Link, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Card, CardContent, Chip, Stack, TextField, Typography } from "@mui/material";
 import { useSend, useSession } from "@/redux/hooks";
 
 type Step = { challenge: string; need2fa: true };
+type Setup = { setupRequired: boolean; tempEmail?: string; tempPassword?: string };
 
 export function AdminLogin() {
   const router = useRouter();
@@ -18,9 +18,7 @@ export function AdminLogin() {
   const c = useTranslations("common");
   const { signIn } = useSession("admin");
   const [send, busy] = useSend();
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [canRegister, setCanRegister] = useState(false);
-  const [name, setName] = useState("");
+  const [setup, setSetup] = useState<Setup | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
@@ -28,21 +26,15 @@ export function AdminLogin() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("/api/auth/admin-register/status").then((r) => r.json()).then((d) => setCanRegister(!!d?.canRegister)).catch(() => {});
+    fetch("/api/auth/setup-status").then((r) => r.json()).then(setSetup).catch(() => {});
   }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     try {
-      if (mode === "register") {
-        const res = await send<{ accessToken: string }>("auth/admin-register", { name, email, password });
-        signIn(res.accessToken);
-        router.replace("/admin");
-        return;
-      }
       if (!step) {
-        const res = await send<{ accessToken?: string; challenge?: string; need2fa?: boolean }>("auth/admin-login", { email, password });
+        const res = await send<{ accessToken?: string; challenge?: string }>("auth/admin-login", { email, password });
         if (res.accessToken) {
           signIn(res.accessToken);
           router.replace("/admin");
@@ -58,9 +50,6 @@ export function AdminLogin() {
       setError((err as Error).message);
     }
   };
-
-  const title = mode === "register" ? t("registerTitle") : t("title");
-  const subtitle = mode === "register" ? t("registerSubtitle") : t("subtitle");
 
   return (
     <Box sx={{ position: "relative", overflow: "hidden", isolation: "isolate", minHeight: "100dvh", display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, background: "#fefbf6" }}>
@@ -87,6 +76,15 @@ export function AdminLogin() {
                 <Typography variant="h5" component="h1" sx={{ fontWeight: 700 }}>{title}</Typography>
                 <Typography variant="body2" color="text.secondary">{subtitle}</Typography>
               </Stack>
+              {setup?.setupRequired && (
+                <Alert severity="info">
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{t("setupTitle")}</Typography>
+                  <Typography variant="body2">{t("setupBody")}</Typography>
+                  <Typography variant="body2" sx={{ fontFamily: "monospace", mt: 0.5, wordBreak: "break-all" }}>
+                    {setup.tempEmail} / {setup.tempPassword}
+                  </Typography>
+                </Alert>
+              )}
               {error && <Alert severity="error">{error}</Alert>}
 
               {mode === "register" ? (

@@ -1,12 +1,12 @@
-/** Creates default roles, business settings, the salon template and the first Super-Admin. Safe to re-run. */
-import { MongoClient, ObjectId } from "mongodb";
+/** Creates default roles, business settings and the salon template. Safe to re-run.
+ *  The first Super-Admin is created automatically by the app on first boot (lib/server/bootstrap.ts). */
+import { MongoClient } from "mongodb";
 import { buildTemplate } from "../lib/build-template.ts";
 import { dbName } from "../lib/mongo-uri.ts";
-import { hashPassword } from "../lib/password.ts";
 import { DEFAULT_ROLES, SUPER_ADMIN } from "../lib/permissions.ts";
 import { DEFAULT_BUSINESS, DEFAULT_TEMPLATES } from "../lib/salon-template.ts";
 
-const { MONGODB_URI, SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD } = process.env;
+const { MONGODB_URI } = process.env;
 if (!MONGODB_URI) throw new Error("MONGODB_URI is required");
 if (!dbName(MONGODB_URI)) throw new Error("MONGODB_URI must name a database, e.g. mongodb://127.0.0.1:27017/salonbook");
 
@@ -26,18 +26,6 @@ if (!(await db.collection("services").countDocuments())) {
   await db.collection("services").insertMany(t.services);
   await db.collection("stylists").insertMany(t.stylists);
   console.log("Salon template loaded");
-}
-
-if (!(await db.collection("admins").countDocuments({ roleKey: SUPER_ADMIN }))) {
-  if (!SUPERADMIN_EMAIL || (SUPERADMIN_PASSWORD?.length ?? 0) < 10) {
-    throw new Error("Set SUPERADMIN_EMAIL and SUPERADMIN_PASSWORD (10+ characters) to create the first Super-Admin");
-  }
-  await db.collection("admins").insertOne({
-    _id: new ObjectId(), email: SUPERADMIN_EMAIL.toLowerCase(), name: "Owner", roleKey: SUPER_ADMIN,
-    passwordHash: await hashPassword(SUPERADMIN_PASSWORD!), totpSecret: null, totpEnabled: false, totpLastStep: 0,
-    status: "active", createdAt: new Date(),
-  });
-  console.log(`Super-Admin created: ${SUPERADMIN_EMAIL}`);
 }
 await client.close();
 console.log("Seed complete");
