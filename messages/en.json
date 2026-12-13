@@ -143,6 +143,10 @@
     "hello": "Hello, {name}"
   },
   "manage": {
+    "title": "Booking details",
+    "appointment": "Your appointment",
+    "confirmation": "Confirmation",
+    "services": "Services",
     "pendingBanner": "Almost there! Your booking is pending until the salon receives your {amount} deposit.",
     "bookedBanner": "You're booked! We've sent you a confirmation.",
     "refundDue": "Refund on its way",
