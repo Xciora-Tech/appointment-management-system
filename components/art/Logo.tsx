@@ -2,6 +2,7 @@
 import { cdn } from "@/lib/cloudinary";
 import { useId } from "react";
 import { Box, Typography } from "@mui/material";
+import { FONT_HEADING } from "@/components/common/theme";
 
 /** The brand mark: a lotus with a spark. Same drawing as app/icon.svg. */
 export function LogoMark({ size = 40 }: { size?: number }) {
@@ -37,7 +38,7 @@ export function Brand({ name, logo, size = 40, subtitle }: { name?: string; logo
         <LogoMark size={size} />
       )}
       <Box sx={{ minWidth: 0 }}>
-        <Typography noWrap sx={{ fontFamily: (t) => t.typography.h1.fontFamily, fontWeight: 700, lineHeight: 1.2, fontSize: { xs: "1rem", sm: "1.15rem" } }}>{name}</Typography>
+        <Typography noWrap sx={{ fontFamily: FONT_HEADING, fontWeight: 700, lineHeight: 1.2, fontSize: { xs: "1rem", sm: "1.15rem" } }}>{name}</Typography>
         {subtitle && <Typography variant="caption" noWrap component="div" sx={{ opacity: 0.7, lineHeight: 1.2 }}>{subtitle}</Typography>}
       </Box>
     </Box>

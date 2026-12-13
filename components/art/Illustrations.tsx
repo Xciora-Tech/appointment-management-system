@@ -13,59 +13,71 @@ const spark = (x: number, y: number, s: number, delay: string) => (
     d={`M${x} ${y - s}l${s * 0.28} ${s * 0.72} ${s * 0.72} ${s * 0.28}-${s * 0.72} ${s * 0.28}-${s * 0.28} ${s * 0.72}-${s * 0.28}-${s * 0.72}-${s * 0.72}-${s * 0.28} ${s * 0.72}-${s * 0.28}Z`} />
 );
 
-/** Original vector hero: a salon mirror, portrait and tools. */
+/** Original vector hero: a salon vanity mirror with products, flowers and tools. */
 export function HeroArt({ sx }: { sx?: SxProps<Theme> }) {
   const id = useId();
   return (
     <Box component="svg" viewBox="0 0 420 360" aria-hidden sx={sx}>
       <defs>
-        <linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff4ec" />
-          <stop offset="1" stopColor="#f6c9c0" />
+        <linearGradient id={`${id}g`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff9f6" />
+          <stop offset="1" stopColor="#f5d3cd" />
         </linearGradient>
-        <linearGradient id={`${id}d`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#d9577f" />
-          <stop offset="1" stopColor="#8b2252" />
+        <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f4b662" />
+          <stop offset="1" stopColor="#d99a4e" />
         </linearGradient>
-        <clipPath id={`${id}c`}><path d="M110 340V150a100 100 0 0 1 200 0v190Z" /></clipPath>
       </defs>
-      <circle cx="210" cy="190" r="165" fill="#fff" opacity=".08" />
-      <path d="M98 344V150a112 112 0 0 1 224 0v194Z" fill="#e9b76a" />
-      <path d="M110 340V150a100 100 0 0 1 200 0v190Z" fill={`url(#${id}m)`} />
-      <g clipPath={`url(#${id}c)`}>
-        <path d="M150 190c-8-70 28-108 72-104 52 4 70 52 60 108-6 36 14 62 28 78-40 20-70 4-84-12l-60-4c-18 24-44 34-74 20 40-22 60-48 58-86Z" fill="#3d1230" />
-        <path d="M188 236h40v50h-40Z" fill="#e9a889" />
-        <ellipse cx="210" cy="180" rx="48" ry="62" fill="#f6c1a2" />
-        <path d="M162 168c2-48 36-66 66-58 20 6 32 24 32 50-30-2-52-16-62-34-6 20-18 34-36 42Z" fill="#521a40" />
-        <path d="M182 180q9-8 18 0M220 180q9-8 18 0" stroke="#521a40" strokeWidth="3.5" fill="none" strokeLinecap="round" />
-        <path d="M196 212q14 11 28 0" stroke="#b3365f" strokeWidth="5" fill="none" strokeLinecap="round" />
-        <circle cx="180" cy="200" r="8" fill="#ee8f8f" opacity=".45" />
-        <circle cx="240" cy="200" r="8" fill="#ee8f8f" opacity=".45" />
-        <path d="M120 340c4-52 38-70 68-70 8 18 36 18 44 0 32 0 66 18 70 70Z" fill={`url(#${id}d)`} />
-        <path d="M124 120l50-60M138 150l30-36" stroke="#fff" strokeWidth="8" opacity=".5" strokeLinecap="round" />
-      </g>
-      <circle cx="163" cy="204" r="6" fill="#ffd98a" />
+      <circle cx="210" cy="176" r="154" fill="#fff9f6" opacity=".22" />
+      <circle cx="210" cy="176" r="154" fill="none" stroke="#fff9f6" strokeWidth="2" opacity=".5" />
+      <ellipse cx="210" cy="320" rx="146" ry="9" fill="#410131" opacity=".06" />
+      <rect x="44" y="296" width="332" height="12" rx="6" fill={`url(#${id}s)`} opacity=".85" />
+      <ellipse cx="210" cy="300" rx="44" ry="9" fill="#d99a4e" />
+      <rect x="202" y="252" width="16" height="48" rx="8" fill={`url(#${id}s)`} />
+      <circle cx="210" cy="164" r="90" fill={`url(#${id}s)`} />
+      <circle cx="210" cy="164" r="78" fill={`url(#${id}g)`} />
+      <circle cx="210" cy="164" r="78" fill="none" stroke="#fff9f6" strokeWidth="3" opacity=".6" />
+      <circle cx="238" cy="196" r="30" fill="#f6c9c0" opacity=".45" />
+      <path d="M160 128c12-26 34-42 60-46" stroke="#fff9f6" strokeWidth="10" opacity=".55" strokeLinecap="round" fill="none" />
+      <path d="M150 156c-3 10-2 20 3 30" stroke="#fff9f6" strokeWidth="7" opacity=".38" strokeLinecap="round" fill="none" />
+      <rect x="86" y="232" width="34" height="64" rx="9" fill="#AE2168" />
+      <rect x="92" y="240" width="9" height="44" rx="4.5" fill="#fff9f6" opacity=".2" />
+      <rect x="96" y="216" width="14" height="20" rx="4" fill="#410131" />
+      <rect x="92" y="256" width="22" height="20" rx="4" fill="#fff9f6" opacity=".9" />
+      <path d="M97 264h12M97 269h8" stroke="#AE2168" strokeWidth="2" strokeLinecap="round" />
+      <rect x="128" y="262" width="30" height="34" rx="8" fill="#E6CBD3" />
+      <rect x="128" y="252" width="30" height="12" rx="6" fill="#410131" opacity=".85" />
+      <circle cx="143" cy="280" r="6" fill="#AE2168" opacity=".5" />
+      <rect x="286" y="252" width="36" height="44" rx="13" fill="#410131" />
+      <rect x="292" y="256" width="7" height="26" rx="3.5" fill="#fff9f6" opacity=".16" />
+      <path d="M296 252c-3-14-9-22-15-28M303 252c2-16 5-26 10-34M308 253c8-9 15-14 21-17" stroke="#8b2252" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <circle cx="279" cy="220" r="10" fill="#AE2168" />
+      <circle cx="279" cy="220" r="4" fill="#f4b662" />
+      <circle cx="314" cy="214" r="9" fill="#E6CBD3" />
+      <circle cx="314" cy="214" r="3.5" fill="#AE2168" />
+      <circle cx="330" cy="232" r="7.5" fill="#f4b662" />
+      <rect x="340" y="248" width="28" height="48" rx="7" fill="#fff9f6" />
+      <rect x="342" y="268" width="24" height="7" rx="3.5" fill="#f4b662" opacity=".85" />
+      <path d="M354 248v-8" stroke="#410131" strokeWidth="2.5" strokeLinecap="round" />
+      <ellipse cx="354" cy="232" rx="6.5" ry="10" fill="#f4b662" />
+      <ellipse cx="354" cy="234" rx="3" ry="6" fill="#ffd98a" />
       <g className="float" style={{ animationDelay: "-1s" }}>
-        <circle cx="76" cy="118" r="36" fill="#fff" />
-        <g stroke="#8b2252" strokeWidth="5" fill="none" strokeLinecap="round">
-          <circle cx="64" cy="132" r="7" />
-          <circle cx="88" cy="132" r="7" />
-          <path d="M68 126l20-30M84 126L64 96" />
+        <circle cx="74" cy="112" r="32" fill="#fff9f6" opacity=".95" />
+        <g stroke="#8b2252" strokeWidth="4.5" fill="none" strokeLinecap="round">
+          <circle cx="64" cy="124" r="6" />
+          <circle cx="84" cy="124" r="6" />
+          <path d="M67 119l15-25M81 119L66 94" />
         </g>
       </g>
-      <g className="float" style={{ animationDelay: "-3s" }}>
-        <circle cx="348" cy="170" r="34" fill="#fff" />
-        <rect x="337" y="168" width="22" height="22" rx="4" fill="#d9577f" />
-        <rect x="342" y="157" width="12" height="12" fill="#e9b76a" />
-        <path d="M343 157v-10l10-5v15Z" fill="#8b2252" />
+      <g className="float" style={{ animationDelay: "-2.5s" }}>
+        <circle cx="350" cy="118" r="30" fill="#fff9f6" opacity=".95" />
+        <rect x="336" y="108" width="28" height="17" rx="6" fill="#f4b662" />
+        <path d="M342 116v8M348 116v8M354 116v8M360 116v8" stroke="#410131" strokeWidth="2.4" strokeLinecap="round" />
       </g>
-      <g className="float">
-        <ellipse cx="84" cy="288" rx="44" ry="12" fill="#fff" opacity=".35" />
-        <path d="M84 282c-26-4-36-20-38-34 20 0 34 10 38 34ZM84 282c26-4 36-20 38-34-20 0-34 10-38 34ZM84 282c-12-18-12-36 0-52 12 16 12 34 0 52Z" fill="#ffe3d3" />
-      </g>
-      {spark(344, 82, 16, "0s")}
-      {spark(46, 200, 10, "-.7s")}
-      {spark(330, 290, 13, "-1.4s")}
+      {spark(126, 82, 9, "0s")}
+      {spark(306, 96, 8, "-.9s")}
+      {spark(48, 232, 7, "-1.6s")}
+      {spark(372, 208, 7, "-2.2s")}
     </Box>
   );
 }

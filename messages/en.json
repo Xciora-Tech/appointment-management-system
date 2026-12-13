@@ -64,6 +64,7 @@
     "featureHold": "Slot held for you",
     "featurePay": "Pay at the salon",
     "how": "How it works",
+    "howEyebrow": "Easy booking",
     "how1Title": "Choose services",
     "how1": "Combine as many as you like in one visit.",
     "how2Title": "Pick a time",
@@ -72,7 +73,9 @@
     "how3": "We remind you before your visit.",
     "services": "Our services",
     "all": "All",
-    "team": "Meet our stylists"
+    "team": "Meet our stylists",
+    "teamPrev": "Previous stylist",
+    "teamNext": "Next stylist"
   },
   "book": {
     "stepServices": "Services",
@@ -100,12 +103,21 @@
     "call": "Call: {phone}",
     "trx": "bKash/Nagad TrxID (if already sent)",
     "agree": "I agree to the cancellation policy",
-    "confirm": "Confirm booking"
+    "confirm": "Confirm booking",
+    "bookNow": "Book Now",
+    "added": "Added",
+    "noServices": "No services are available right now.",
+    "noServicesIn": "No services in this category yet."
   },
   "auth": {
     "title": "Verify your phone to continue",
+    "welcomeBack": "Welcome back",
+    "noAccount": "Don't have an account?",
+    "createAccount": "Create an account",
+    "backToHome": "Back to home",
     "subtitle": "We'll send a one-time code. No password needed.",
     "googleDone": "Google verified. Add your phone number once to finish.",
+    "verifyTitle": "Verify your number",
     "mobile": "Mobile number",
     "captcha": "Quick check: what is {question}?",
     "sendCode": "Send code",
@@ -125,10 +137,17 @@
     "past": "Past",
     "cancelled": "Cancelled",
     "empty": "Nothing here yet.",
+    "emptyUpcoming": "No upcoming visits. Tap Book a new visit to schedule one.",
+    "emptyPast": "No past visits yet.",
+    "emptyCancelled": "No cancelled bookings.",
     "bookNew": "Book a new visit",
     "hello": "Hello, {name}"
   },
   "manage": {
+    "title": "Booking details",
+    "appointment": "Your appointment",
+    "confirmation": "Confirmation",
+    "services": "Services",
     "pendingBanner": "Almost there! Your booking is pending until the salon receives your {amount} deposit.",
     "bookedBanner": "You're booked! We've sent you a confirmation.",
     "refundDue": "Refund on its way",

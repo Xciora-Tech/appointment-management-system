@@ -3,23 +3,23 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
-  Alert, Box, Button, Card, CardActionArea, CardContent, Checkbox, Chip, FormControlLabel, LinearProgress, Paper, Stack, Step, StepLabel, Stepper, TextField, Typography,
+  Alert, Box, Button, Card, CardActionArea, CardContent, Checkbox, FormControlLabel, LinearProgress, Paper, Stack, Step, StepLabel, Stepper, TextField, Typography,
 } from "@mui/material";
-import TimeIcon from "@mui/icons-material/Schedule";
 import CheckIcon from "@mui/icons-material/CheckCircle";
-import AddIcon from "@mui/icons-material/AddCircleOutlined";
 import BackIcon from "@mui/icons-material/ArrowBack";
 import NextIcon from "@mui/icons-material/ArrowForward";
 import PeopleIcon from "@mui/icons-material/Groups";
 import TimerIcon from "@mui/icons-material/LockClock";
 import WalletIcon from "@mui/icons-material/AccountBalanceWallet";
-import { CategoryBadge, PersonAvatar } from "@/components/art/Illustrations";
+import { PersonAvatar } from "@/components/art/Illustrations";
 import { useFormat, useLocalized } from "@/components/common/i18n";
 import { DayStrip, SlotGrid } from "@/components/common/SlotPicker";
-import { hoverLift, rise } from "@/components/common/theme";
+import { rise, typeStyles } from "@/components/common/theme";
 import { Row } from "@/components/common/ui";
 import { Hero, HowItWorks } from "@/components/customer/Hero";
+import { Services } from "@/components/customer/Services";
 import { SignIn } from "@/components/customer/SignIn";
+import { Stylists } from "@/components/customer/Stylists";
 import { useGet, useSend, useSession } from "@/redux/hooks";
 import { addDays, toLocal, weekday } from "@/lib/time";
 import type { AppointmentView, CustomerView, PublicData, ServiceView } from "@/types";
@@ -58,7 +58,6 @@ function Countdown({ until, total, onExpire }: { until: string; total: number; o
 export function BookingFlow({ data }: { data: PublicData }) {
   const { business } = data;
   const t = useTranslations("book");
-  const home = useTranslations("home");
   const c = useTranslations("common");
   const f = useFormat();
   const local = useLocalized();
@@ -148,7 +147,7 @@ export function BookingFlow({ data }: { data: PublicData }) {
   );
 
   return (
-    <Stack spacing={2.5} sx={step === "services" ? undefined : { maxWidth: 760, mx: "auto", width: "100%" }}>
+    <Stack spacing={4} sx={step === "services" ? undefined : { maxWidth: 760, mx: "auto", width: "100%" }}>
       {step === "services" ? (
         <>
           <Hero business={business} onStart={() => menu.current?.scrollIntoView({ behavior: "smooth" })} />
@@ -165,67 +164,23 @@ export function BookingFlow({ data }: { data: PublicData }) {
       {error && <Alert severity="error">{error}</Alert>}
 
       {step === "services" && (
-        <Stack spacing={2} ref={menu} sx={{ scrollMarginTop: 80 }}>
-          <Typography variant="h5" component="h2" sx={{ textAlign: "center" }}>{home("services")}</Typography>
-          {!data.services.length && <Alert severity="info">{t("soon")}</Alert>}
-          <Stack direction="row" sx={{ gap: 1, overflowX: "auto", justifyContent: { sm: "center" }, pb: 0.5 }}>
-            {[{ id: "", label: home("all") }, ...data.categories.map((x) => ({ id: x.id, label: local(x.name, x.nameBn) }))].map((x) => (
-              <Chip key={x.id} label={x.label} color={category === x.id ? "primary" : "default"} variant={category === x.id ? "filled" : "outlined"} onClick={() => setCategory(x.id)} />
-            ))}
-          </Stack>
-          {data.categories.filter((x) => !category || x.id === category).map((x) => {
-            const list = data.services.filter((s) => s.categoryId === x.id);
-            if (!list.length) return null;
-            return (
-              <Box key={x.id}>
-                <Typography variant="h6" component="h3" sx={{ mb: 1 }}>{local(x.name, x.nameBn)}</Typography>
-                <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr 1fr 1fr" }, gap: 1.5 }}>
-                  {list.map((s, i) => {
-                    const on = picked.includes(s.id);
-                    return (
-                      <Card key={s.id} sx={{ borderWidth: 2, borderColor: on ? "primary.main" : undefined, bgcolor: on ? "rgba(139,34,82,.05)" : undefined, ...rise(i), ...hoverLift }}>
-                        <CardActionArea onClick={() => toggle(s.id)} aria-pressed={on} sx={{ height: "100%", display: "flex", alignItems: "center", gap: 1.5, p: 1.5, justifyContent: "flex-start" }}>
-                          <CategoryBadge name={x.name} size={48} />
-                          <Box sx={{ flex: 1, minWidth: 0 }}>
-                            <Typography sx={{ fontWeight: 700, lineHeight: 1.3 }}>{local(s.name, s.nameBn)}</Typography>
-                            <Stack direction="row" sx={{ gap: 0.5, alignItems: "center", color: "text.secondary" }}>
-                              <TimeIcon sx={{ fontSize: 15 }} />
-                              <Typography variant="caption">{c("min", { count: s.durationMin })}</Typography>
-                            </Stack>
-                            {s.description && <Typography variant="caption" color="text.secondary" component="div">{s.description}</Typography>}
-                            <Stack direction="row" useFlexGap sx={{ gap: 0.75, alignItems: "center", flexWrap: "wrap", mt: 0.25 }}>
-                              <Typography color="primary" sx={{ fontWeight: 800 }}>{money(s.price)}</Typography>
-                              {s.deposit > 0 && <Chip size="small" variant="outlined" color="warning" icon={<WalletIcon />} label={t("deposit", { amount: money(s.deposit) })} />}
-                            </Stack>
-                          </Box>
-                          {on ? <CheckIcon className="pop" color="primary" /> : <AddIcon color="disabled" />}
-                        </CardActionArea>
-                      </Card>
-                    );
-                  })}
-                </Box>
-              </Box>
-            );
-          })}
-          {data.stylists.length > 0 && (
-            <Box sx={{ pt: 2 }}>
-              <Typography variant="h5" component="h2" sx={{ textAlign: "center", mb: 1.5 }}>{home("team")}</Typography>
-              <Stack direction="row" useFlexGap sx={{ gap: 2.5, flexWrap: "wrap", justifyContent: "center" }}>
-                {data.stylists.map((s, i) => (
-                  <Stack key={s.id} sx={{ alignItems: "center", gap: 0.5, ...rise(i) }}>
-                    <PersonAvatar name={s.name} src={s.avatar} size={68} />
-                    <Typography variant="body2" sx={{ fontWeight: 700 }}>{s.name}</Typography>
-                  </Stack>
-                ))}
-              </Stack>
-            </Box>
-          )}
+        <Stack spacing={3} ref={menu} sx={{ scrollMarginTop: 80 }}>
+          <Services
+            services={data.services}
+            categories={data.categories}
+            picked={picked}
+            category={category}
+            onCategory={setCategory}
+            onToggle={toggle}
+            money={money}
+          />
+          <Stylists stylists={data.stylists} />
           {picked.length > 0 && (
             <Paper elevation={10} sx={{ position: "fixed", bottom: 12, left: 12, right: 12, p: 1.5, zIndex: 10, maxWidth: 560, mx: "auto", borderRadius: 999, pl: 3, ...rise() }}>
               <Stack direction="row" sx={{ alignItems: "center", gap: 2 }}>
                 <Box sx={{ flex: 1 }}>
-                  <Typography variant="h6" sx={{ lineHeight: 1.2 }}>{money(total)}</Typography>
-                  <Typography variant="caption" color="text.secondary">{t("selected", { count: picked.length })} · {c("min", { count: duration })}</Typography>
+                  <Typography sx={{ ...typeStyles.price }}>{money(total)}</Typography>
+                  <Typography sx={{ ...typeStyles.small, fontSize: "0.8125rem", color: "text.secondary" }}>{t("selected", { count: picked.length })} · {c("min", { count: duration })}</Typography>
                 </Box>
                 <Button variant="contained" size="large" endIcon={<NextIcon />} onClick={() => { setStep("time"); window.scrollTo({ top: 0 }); }}>{t("chooseTime")}</Button>
               </Stack>
@@ -278,7 +233,7 @@ export function BookingFlow({ data }: { data: PublicData }) {
             </CardContent>
           </Card>
           {!session.ready ? null : !session.signedIn ? (
-            <Card sx={rise(2)}><CardContent><SignIn googleEnabled={data.googleEnabled} /></CardContent></Card>
+            <SignIn googleEnabled={data.googleEnabled} />
           ) : (
             <Stack spacing={1.5} sx={rise(2)}>
               {me.data && <Typography variant="body2">{t("bookingAs", { name: me.data.name || me.data.phone, phone: me.data.phone })}</Typography>}
